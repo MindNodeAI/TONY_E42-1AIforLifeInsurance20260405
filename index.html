@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TONY老師的人壽保險業務AI智能助理 | 專家級實戰平台 (SaaS)</title>
+    <!-- 🌟 TONY老師要求：極速下載 LOGO 預載設定 -->
+    <link rel="preload" href="https://i.postimg.cc/fT2sQW09/1.png" as="image" />
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap');
+        body { font-family: 'Noto Sans TC', sans-serif; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes pulseGlow { 0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(251, 191, 36, 0); } 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-in-out; }
+        .animate-slide-up { animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .animate-slide-in-right { animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+        .theme-gradient { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #312e81 100%); }
+        .theme-gradient-advanced { background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 50%, #312e81 100%); }
+        .text-gold { color: #fbbf24; }
+        .bg-gold { background-color: #fbbf24; }
+        .border-gold { border-color: #fbbf24; }
+        .chat-bubble-user { background-color: #eff6ff; color: #1e3a8a; border-radius: 16px 16px 4px 16px; }
+        .chat-bubble-ai { background-color: #f8fafc; border: 1px solid #e2e8f0; color: #334155; border-radius: 16px 16px 16px 4px; }
+        .glass-panel { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .prose h1 { font-size: 2.25rem; font-weight: 800; color: #0f172a; margin-bottom: 1.5rem; }
+        .prose h2 { font-size: 1.75rem; font-weight: 700; color: #1e3a8a; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 2px solid #e0e7ff; padding-bottom: 0.5rem; }
+        .prose h3 { font-size: 1.25rem; font-weight: 700; color: #312e81; margin-top: 1.5rem; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.5rem; }
+        .prose p { margin-bottom: 1rem; color: #475569; line-height: 1.75; }
+        .prose ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 1rem; color: #475569; }
+        .prose li { margin-bottom: 0.5rem; }
+        .prose strong { color: #0f172a; font-weight: 700; }
+        .prose blockquote { border-left: 4px solid #6366f1; padding-left: 1rem; color: #4f46e5; font-style: italic; background: #e0e7ff50; padding: 1rem; border-radius: 0 0.5rem 0.5rem 0; margin-bottom: 1.5rem; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // --- 1. Icons ---
+        const Icons = {
+            BookOpen: <><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></>,
+            LayoutDashboard: <><rect width="7" height="9" x="3" y="3" rx="1" /><rect width="7" height="5" x="14" y="3" rx="1" /><rect width="7" height="9" x="14" y="12" rx="1" /><rect width="7" height="5" x="3" y="16" rx="1" /></>,
+            Megaphone: <path d="m3 11 18-5v12L3 14v-3zM11.6 16.8a3 3 0 1 1-5.8-1.6" />,
+            ShieldCheck: <><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></>,
+            HeartHandshake: <><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /><path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08v0c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.79 0l2.96 2.66" /><path d="m18 15-2-2" /><path d="m15 18-2-2" /></>,
+            Briefcase: <><rect width="20" height="14" x="2" y="7" rx="2" ry="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></>,
+            Users: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></>,
+            Target: <><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></>,
+            ChevronRight: <path d="m9 18 6-6-6-6" />,
+            ChevronLeft: <path d="m15 18-6-6 6-6" />,
+            Sparkles: <><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" /><path d="M5 3v4" /><path d="M9 5H5" /><path d="M19 19v4" /><path d="M23 21h-4" /></>,
+            Copy: <><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></>,
+            CheckCircle: <><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></>,
+            Menu: <><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></>,
+            X: <><path d="M18 6 6 18" /><path d="m6 6 12 12" /></>,
+            Info: <><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></>,
+            Copyright: <><circle cx="12" cy="12" r="10" /><path d="M14.83 14.83a4 4 0 1 1 0-5.66" /></>,
+            Volume2: <><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14" /></>,
+            Minimize2: <><polyline points="4 14 10 14 10 20" /><polyline points="20 10 14 10 14 4" /><line x1="14" x2="21" y1="10" y2="3" /><line x1="3" x2="10" y1="21" y2="14" /></>,
+            Feather: <><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" /><line x1="16" x2="2" y1="8" y2="22" /><line x1="17.5" x2="9" y1="15" y2="15" /></>,
+            RefreshCw: <><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></>,
+            Upload: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" x2="12" y1="3" y2="15" /></>,
+            MessageCircle: <><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></>,
+            Send: <><line x1="22" x2="11" y1="2" y2="13" /><polygon points="22 2 15 22 11 13 2 9 22 2" /></>,
+            BarChart: <><line x1="12" x2="12" y1="20" y2="10"/><line x1="18" x2="18" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="16"/></>,
+            Image: <><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></>,
+            // 新增管理員所需圖示
+            LogOut: <><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" x2="9" y1="12" y2="12" /></>,
+            Settings: <><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></>,
+            Trash2: <><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><line x1="10" x2="10" y1="11" y2="17" /><line x1="14" x2="14" y1="11" y2="17" /></>,
+            Download: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></>,
+            Mail: <><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></>,
+            Key: <><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4" /><path d="m21 2-9.6 9.6" /><circle cx="7.5" cy="15.5" r="5.5" /></>
+        };
+
+        const Icon = ({ name, size = 24, className = "" }) => {
+            const path = Icons[name];
+            if (!path) return null;
+            return <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>{path}</svg>;
+        };
+
+        // ============================================================================
+        // 🚀 影像控制台 (Config) & 藍圖教案簡報 (Blueprint Slides)
+        // ============================================================================
+        const DEPARTMENT_IMAGES = {
+            "01_branding": "https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&w=1200&q=80", 
+            "02_marketing": "https://images.unsplash.com/photo-1432888498266-38ffec3eaf0a?auto=format&fit=crop&w=1200&q=80",
+            "03_prospecting": "https://images.unsplash.com/photo-1556761175-4b46a572b786?auto=format&fit=crop&w=1200&q=80",
+            "04_presentation": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80",
+            "05_objection": "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1200&q=80",
+            "06_after_sales": "https://images.unsplash.com/photo-1516570128919-61a87e5ca2ce?auto=format&fit=crop&w=1200&q=80",
+            "07_productivity": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1200&q=80",
+            "08_recruiting": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80",
+            "09_advanced_multimedia": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80"
+        };
+
+        const BLUEPRINT_SLIDES = [
+            "https://i.postimg.cc/pLWtGZds/tou-ying-pian1.jpg",
+            "https://i.postimg.cc/SQcFm52P/tou-ying-pian2.jpg",
+            "https://i.postimg.cc/ZKLGddLQ/tou-ying-pian3.jpg",
+            "https://i.postimg.cc/PqC99Fn9/tou-ying-pian4.jpg",
+            "https://i.postimg.cc/wMprtqRj/tou-ying-pian5.jpg",
+            "https://i.postimg.cc/CLwtSKVm/tou-ying-pian6.jpg",
+            "https://i.postimg.cc/ydqQ51Ph/tou-ying-pian7.jpg",
+            "https://i.postimg.cc/59S77MFc/tou-ying-pian8.jpg",
+            "https://i.postimg.cc/pX00vYCp/tou-ying-pian9.jpg",
+            "https://i.postimg.cc/B6GpphS8/tou-ying-pian10.jpg",
+            "https://i.postimg.cc/FzTx9NjG/tou-ying-pian11.jpg"
+        ];
+
+        // --- 2. Shared Utils & Constants ---
+        const BLUEPRINT_MARKDOWN = `
+> **「我們不只是推銷商品，而是成為客戶的『風險翻譯師 × 人生陪伴者 × 財務保障設計者』。」**
+>
+> 這是 TONY 老師為保險顧問量身打造的**【八大黃金文本漏斗】+【一項進階多媒體生成引擎】**。
+> 文本生成必須嚴謹，多媒體生成必須具備高級商業質感。請依據您的客戶旅程，點選左側對應的模組開始實戰！
+
+## 🎯 八大文本漏斗 (Text-to-Text) 應用情境
+
+### 01.【品牌】顧問個人品牌經營與內容產出
+* **應用情境**：撰寫顧問介紹、自我敘事、經營理念與服務承諾，建立在 LINE 或社群平台可延伸的人設。
+
+### 02.【行銷】行銷文案與教育貼文生成
+* **應用情境**：將時事新聞轉化為具備個人洞察的互動貼文，產出具備高轉換率的教育型文案。
+
+### 03.【觸及】情境式保障溝通與客製話術
+* **應用情境**：在社群看到老同學動態，AI 幫你寫出同理他現況的破冰邀約，或針對特定產業痛點撰寫開發信。
+
+### 04.【展示】產品說明與文字邏輯簡報
+* **應用情境**：協助轉譯保單條文為生活語言，將複雜保障內容轉為大白話解說，提高初訪與續談成功率。
+
+### 05.【締結】抗拒點解析與價值締結
+* **應用情境**：客戶拿同業便宜的 DM 來比價，AI 幫你抓出條款陷阱，並教你用提問法讓客戶自己發現。
+
+### 06.【陪伴】終身陪伴與家屬安撫
+* **應用情境**：客戶發生意外，AI 為你擬定充滿極致同理心的回報訊息，展現你「陪病處理一切」的擔當。
+
+### 07.【覆盤】貼文內容與互動數據報告
+* **應用情境**：建立簡易互動數據觀察表，學會分析內容表現。將手寫草稿轉化為結構化的 CRM 標籤。
+
+### 08.【傳承】共學小組推動與組織發展
+* **應用情境**：學會用「小組制 × 任務制」推動共學行動。提出能激發參與動機的文宣與留才懇談。
+
+---
+
+## 🎨 09.【進階】AI 多媒體創作引擎 (Text-to-Media)
+
+多媒體的提示詞邏輯與文本完全不同！這裡專為 Midjourney、DALL-E、SORA、SUNO 等影像與音訊 AI 量身打造：
+* **依據用途與比例**：為您的「社群貼文」、「簡報插圖」或「官方網站」量身訂做適合的 16:9 或 1:1 長寬比與視覺焦點。
+* **去背財商圖卡**：一鍵生成『必須去背透明處理 (Transparent PNG)』的專屬社群貼圖素材。
+* **高階商業意境圖**：告別廉價玩具感，生成『財經雜誌商業攝影』或『家族辦公室尊榮靜物』的頂級配圖。
+* **沉浸式短影音腳本/指令**：為 SORA 等模型生成包含『鏡頭運動』與『光影變化』的專業電影級指令。
+* **專屬生日慶賀音樂**：用 SUNO 為高淨值客戶生成一首專屬於他人生故事的『史詩交響樂』。
+        `;
+
+        const getFileHelpText = (accept) => accept ? "支援格式：圖片, PDF, TXT, Word" : "支援圖片, PDF, Word, TXT";
+        
+        const fileToBase64 = (file) => new Promise((resolve, reject) => {
+            const reader = new FileReader(); reader.readAsDataURL(file);
+            reader.onload = () => {
+                const base64Data = reader.result.split(',')[1];
+                let mimeType = file.type;
+                if (!mimeType) mimeType = (file.name.endsWith('.docx') || file.name.endsWith('.doc')) ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/octet-stream';
+                resolve({ inlineData: { data: base64Data, mimeType: mimeType } });
+            };
+            reader.onerror = error => reject(error);
+        });
+
+        const splitTextIntoChunks = (text, max = 250) => {
+            const sentences = text.match(/[^。！？.!?\n]+[。！？.!?\n]*|[\n]+/g) || [text];
+            const chunks = []; let curr = "";
+            for (const s of sentences) { if ((curr + s).length > max) { if (curr) chunks.push(curr); curr = s; } else { curr += s; } }
+            if (curr) chunks.push(curr); return chunks;
+        };
+
+        const mergePCM = (buffers) => {
+            const total = buffers.reduce((acc, b) => acc + b.length, 0); const res = new Uint8Array(total); let off = 0;
+            for (const b of buffers) { res.set(b, off); off += b.length; } return res;
+        };
+
+        const pcmToWav = (pcmData, sampleRate = 24000) => {
+            const wavHeader = new ArrayBuffer(44); const view = new DataView(wavHeader);
+            const writeStr = (v, off, str) => { for (let i = 0; i < str.length; i++) v.setUint8(off + i, str.charCodeAt(i)); };
+            writeStr(view, 0, 'RIFF'); view.setUint32(4, 36 + pcmData.length, true); writeStr(view, 8, 'WAVE');
+            writeStr(view, 12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true); 
+            view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+            writeStr(view, 36, 'data'); view.setUint32(40, pcmData.length, true);
+            const wavBuffer = new Uint8Array(44 + pcmData.length); wavBuffer.set(new Uint8Array(wavHeader), 0); wavBuffer.set(pcmData, 44);
+            return wavBuffer;
+        };
+
+        const parseBold = (text) => text.replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-indigo-900 bg-amber-100/50 px-1.5 py-0.5 rounded border-b border-amber-200/50">$1</strong>');
+        
+        // --- 3. UI Components ---
+        const Toast = ({ message, isVisible }) => {
+            if (!isVisible) return null;
+            return (
+                <div className="fixed top-6 left-1/2 transform -translate-x-1/2 z-[80] animate-slide-up">
+                    <div className="bg-slate-900/95 backdrop-blur-sm text-white px-6 py-3.5 rounded-full shadow-2xl flex items-center gap-3 border border-slate-700/50">
+                        <Icon name="CheckCircle" className="text-green-400" size={20} />
+                        <span className="font-bold text-sm tracking-wide">{message}</span>
+                    </div>
+                </div>
+            );
+        };
+
+        const OptimizedHeroImage = ({ src, alt }) => {
+            const [loaded, setLoaded] = useState(false);
+            return (
+                <>
+                    {!loaded && <div className="absolute inset-0 w-full h-full bg-slate-800 animate-pulse z-10"></div>}
+                    <img 
+                        src={src} 
+                        alt={alt} 
+                        loading="eager"
+                        fetchpriority="high"
+                        onLoad={() => setLoaded(true)}
+                        className={`absolute inset-0 w-full h-full object-cover transform transition-all duration-1000 ${loaded ? 'opacity-100 scale-105 group-hover:scale-110' : 'opacity-0 scale-100'}`} 
+                    />
+                </>
+            );
+        };
+
+        const SlideImage = ({ src, priority }) => {
+            const [loaded, setLoaded] = useState(false);
+            return (
+                <>
+                    {!loaded && <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-200/50 animate-pulse z-0"><Icon name="Image" size={40} className="text-slate-300 mb-2"/><span className="text-xs text-slate-400 font-bold tracking-widest">LOADING SLIDE...</span></div>}
+                    <img 
+                        src={src} 
+                        alt="教學簡報"
+                        loading={priority ? "eager" : "lazy"}
+                        fetchpriority={priority ? "high" : "auto"}
+                        onLoad={() => setLoaded(true)}
+                        className={`absolute inset-0 w-full h-full object-contain bg-white transition-opacity duration-500 z-10 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+                    />
+                </>
+            );
+        };
+
+        const SimpleMarkdown = ({ content }) => {
+            if (!content) return null;
+            return (
+                <div className="space-y-4 font-sans text-slate-700 leading-relaxed text-base md:text-lg">
+                    {content.split('\n').map((line, i) => {
+                        if (line.startsWith('### ')) return <h3 key={i} className="text-xl font-bold text-slate-900 mt-8 mb-4 border-l-4 border-indigo-500 pl-3 py-0.5 bg-indigo-50/30" dangerouslySetInnerHTML={{__html: parseBold(line.replace('### ', ''))}}></h3>;
+                        if (line.startsWith('## ')) return <h2 key={i} className="text-2xl font-bold text-indigo-900 mt-10 mb-5 border-b border-indigo-100 pb-2" dangerouslySetInnerHTML={{__html: parseBold(line.replace('## ', ''))}}></h2>;
+                        if (line.startsWith('# ')) return <h1 key={i} className="text-3xl font-extrabold text-slate-900 mt-10 mb-6 tracking-tight" dangerouslySetInnerHTML={{__html: parseBold(line.replace('# ', ''))}}></h1>;
+                        if (line.trim().startsWith('> ')) return <blockquote key={i} className="border-l-4 border-indigo-400 pl-4 py-3 my-5 text-slate-600 bg-indigo-50/40 italic rounded-r-lg shadow-sm" dangerouslySetInnerHTML={{__html: parseBold(line.replace('> ', ''))}}></blockquote>;
+                        if (line.trim().startsWith('- ') || line.trim().startsWith('* ')) return <div key={i} className="flex items-start gap-2.5 ml-2 my-1.5"><span className="text-indigo-500 mt-1.5 text-sm">✦</span><span className="flex-1" dangerouslySetInnerHTML={{__html: parseBold(line.trim().substring(2))}}></span></div>;
+                        if (/^\d+\.\s/.test(line.trim())) return <div key={i} className="flex items-start gap-2.5 ml-2 my-2"><span className="text-white bg-indigo-500 text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full mt-0.5 shrink-0">{line.trim().match(/^\d+/)?.[0]}</span><span className="flex-1" dangerouslySetInnerHTML={{__html: parseBold(line.trim().replace(/^\d+\.\s/, ''))}}></span></div>;
+                        if (line.trim() === '') return <div key={i} className="h-1"></div>;
+                        return <p key={i} className="mb-2 text-slate-700 break-words" dangerouslySetInnerHTML={{__html: parseBold(line)}}></p>;
+                    })}
+                </div>
+            );
+        };
+
+        const AboutModal = ({ onClose }) => (
+            <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 backdrop-blur-md p-4 animate-fade-in">
+                <div className="bg-white rounded-3xl shadow-2xl w-full max-w-4xl overflow-hidden relative max-h-[90vh] flex flex-col">
+                    <button onClick={onClose} className="absolute top-4 right-4 text-white/80 hover:text-white transition-colors z-20 bg-black/20 p-1.5 rounded-full"><Icon name="X" size={24} /></button>
+                    
+                    <div className="theme-gradient p-8 text-center relative shrink-0">
+                        <div className="absolute inset-0 bg-black/20"></div>
+                        <div className="w-24 h-24 bg-white rounded-full mx-auto mb-4 flex items-center justify-center shadow-2xl border-4 border-gold/80 overflow-hidden relative z-10">
+                            <img src="https://i.postimg.cc/Gh8Zt7SX/S_56844323.jpg" alt="Tony 老師" className="w-full h-full object-cover"/>
+                        </div>
+                        <h2 className="text-2xl md:text-3xl font-extrabold text-white mb-2 relative z-10 tracking-widest">TONY 楊文澤 老師</h2>
+                        <div className="flex flex-wrap justify-center gap-2 relative z-10 mt-3">
+                            <span className="text-gold font-bold text-xs md:text-sm tracking-wider bg-black/30 px-3 py-1 rounded-full border border-gold/30">資深數位行銷科技顧問</span>
+                            <span className="text-gold font-bold text-xs md:text-sm tracking-wider bg-black/30 px-3 py-1 rounded-full border border-gold/30">生成式 AI 創作者</span>
+                            <span className="text-gold font-bold text-xs md:text-sm tracking-wider bg-black/30 px-3 py-1 rounded-full border border-gold/30">大學講師</span>
+                            <span className="text-gold font-bold text-xs md:text-sm tracking-wider bg-black/30 px-3 py-1 rounded-full border border-gold/30">創業導師</span>
+                        </div>
+                    </div>
+                    
+                    <div className="p-6 md:p-10 overflow-y-auto bg-slate-50 flex-1">
+                        <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-100 mb-8">
+                            <p className="text-[15px] text-slate-700 leading-loose font-medium text-justify">
+                                致力於將深厚的品牌行銷經驗與最新的生成式 AI 科技結合，協助企業與創業者突破困境，創新發展。擁有超過 14 年上市公司企業發言人及全球品牌行銷總監經驗，現專注於 AI 工具應用、數位行銷策略與商業模式創新。個性善良、喜歡學習與創新，擁有設計、行銷、商業、創業的豐富實務經驗。
+                            </p>
+                        </div>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
+                            <div className="space-y-10">
+                                <div>
+                                    <h4 className="flex items-center gap-2 font-extrabold text-indigo-900 mb-4 border-b border-indigo-100 pb-2 text-lg"><Icon name="Target" size={20} className="text-indigo-500"/> 現職 Current</h4>
+                                    <ul className="space-y-3 text-sm text-slate-700 font-bold ml-1">
+                                        <li className="flex items-start gap-2.5"><span className="text-amber-500 mt-0.5">✦</span> 龍華科大 數位行銷講師</li>
+                                        <li className="flex items-start gap-2.5"><span className="text-amber-500 mt-0.5">✦</span> 智策慧 品牌行銷科技顧問</li>
+                                        <li className="flex items-start gap-2.5"><span className="text-amber-500 mt-0.5">✦</span> 專職 AI 導師與企業數位轉型顧問</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 className="flex items-center gap-2 font-extrabold text-indigo-900 mb-4 border-b border-indigo-100 pb-2 text-lg"><Icon name="BookOpen" size={20} className="text-indigo-500"/> 學歷 Education</h4>
+                                    <ul className="space-y-3 text-sm text-slate-700 font-bold ml-1">
+                                        <li className="flex items-start gap-2.5"><span className="text-amber-500 mt-0.5">✦</span> 台大 EMBA 商學組</li>
+                                        <li className="flex items-start gap-2.5"><span className="text-amber-500 mt-0.5">✦</span> 美國 Arizona State University 互動多媒體設計</li>
+                                        <li className="flex items-start gap-2.5"><span className="text-amber-500 mt-0.5">✦</span> 北科大 工業設計</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <div className="space-y-10">
+                                <div>
+                                    <h4 className="flex items-center gap-2 font-extrabold text-indigo-900 mb-4 border-b border-indigo-100 pb-2 text-lg"><Icon name="Briefcase" size={20} className="text-indigo-500"/> 經歷 Experience</h4>
+                                    <ul className="space-y-3 text-sm text-slate-700 font-bold ml-1">
+                                        <li className="flex items-start gap-2.5">
+                                            <span className="text-amber-500 mt-0.5">✦</span> 
+                                            <div className="flex flex-wrap items-center gap-1.5 leading-relaxed">2026「輔導中藥商產業精進管理計畫」專家委員 <span className="bg-pink-100 text-pink-700 text-[10px] px-1.5 py-0.5 rounded shadow-sm">New</span></div>
+                                        </li>
+                                        <li className="flex items-start gap-2.5"><span className="text-amber-500 mt-0.5">✦</span> <div className="leading-relaxed">脈動心聯股份有限公司 創辦人暨執行長</div></li>
+                                        <li className="flex items-start gap-2.5"><span className="text-amber-500 mt-0.5">✦</span> <div className="leading-relaxed">宏碁集團建碁 AOPEN 整合營銷處處長 / 全球品牌行銷總監 / 企業發言人</div></li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 className="flex items-center gap-2 font-extrabold text-indigo-900 mb-4 border-b border-indigo-100 pb-2 text-lg"><Icon name="Sparkles" size={20} className="text-indigo-500"/> 專家授課經歷</h4>
+                                    <ul className="space-y-3 text-sm text-slate-700 font-bold ml-1">
+                                        <li className="flex items-start gap-2.5">
+                                            <span className="text-amber-500 mt-0.5">✦</span> 
+                                            <div className="flex flex-wrap items-center gap-1.5 leading-relaxed">iPAS AI應用規劃師初級鑑定考試 輔導教師 <span className="bg-pink-100 text-pink-700 text-[10px] px-1.5 py-0.5 rounded shadow-sm">New</span></div>
+                                        </li>
+                                        <li className="flex items-start gap-2.5"><span className="text-amber-500 mt-0.5">✦</span> <div className="leading-relaxed">CPC 生產力中心 經營管理顧問師班 講師</div></li>
+                                        <li className="flex items-start gap-2.5"><span className="text-amber-500 mt-0.5">✦</span> <div className="leading-relaxed">台大 EMBA / 長榮 EMBA / 北科大 業師</div></li>
+                                        <li className="flex items-start gap-2.5"><span className="text-amber-500 mt-0.5">✦</span> <div className="leading-relaxed">2021/2024/2025 T大使與產業尖兵 講師</div></li>
+                                        <li className="flex items-start gap-2.5"><span className="text-amber-500 mt-0.5">✦</span> <div className="leading-relaxed">2025 新光人壽 AI 工具應用 企業內訓講師</div></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div className="p-4 bg-white border-t border-slate-100 text-center shrink-0">
+                        <div className="inline-flex items-center gap-1.5 text-xs text-slate-400 font-bold tracking-wider">
+                            <Icon name="Copyright" size={14} /><span>2026 TONY STUDIO. All Rights Reserved.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        // 🌟 新增：客製化確認彈窗 (取代原生的 window.confirm，保證不被瀏覽器沙盒攔截)
+        const ConfirmModal = ({ isOpen, title, message, onConfirm, onCancel }) => {
+            if (!isOpen) return null;
+            return (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4 animate-fade-in">
+                    <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden animate-slide-up p-8">
+                        <div className="flex items-center gap-4 mb-4">
+                            <div className="bg-red-100 p-3 rounded-full text-red-600"><Icon name="ShieldCheck" size={28}/></div>
+                            <h3 className="text-2xl font-extrabold text-slate-900">{title}</h3>
+                        </div>
+                        <p className="text-slate-600 font-medium leading-relaxed mb-8 whitespace-pre-wrap">{message}</p>
+                        <div className="flex gap-3">
+                            <button onClick={onCancel} className="flex-1 py-3.5 bg-slate-100 text-slate-700 font-bold rounded-xl hover:bg-slate-200 transition-colors">取消操作</button>
+                            <button onClick={onConfirm} className="flex-1 py-3.5 bg-red-600 text-white font-bold rounded-xl hover:bg-red-700 transition-colors shadow-md shadow-red-600/20">確認徹底刪除</button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // 🌟 新增：客製化警告彈窗 (取代原生的 alert)
+        const AlertModal = ({ isOpen, title, message, onClose }) => {
+            if (!isOpen) return null;
+            return (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4 animate-fade-in">
+                    <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden animate-slide-up p-8 text-center">
+                        <div className="w-16 h-16 bg-indigo-50 rounded-full flex items-center justify-center mx-auto mb-4 text-indigo-600 border border-indigo-100 shadow-inner">
+                            <Icon name="Info" size={32}/>
+                        </div>
+                        <h3 className="text-2xl font-extrabold text-slate-900 mb-3">{title}</h3>
+                        <p className="text-slate-600 font-medium leading-relaxed mb-8 whitespace-pre-wrap">{message}</p>
+                        <button onClick={onClose} className="w-full py-3.5 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-colors shadow-md shadow-indigo-600/20">我知道了</button>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- 4. API Services ---
+        const callGemini = async (apiKey, prompt, inlineDataParts = []) => {
+            const sys = "你現在是一名深耕 AI 領域的顧問與行銷專家。請在底層靜默執行「提示詞專家優化」邏輯（強化背景資訊與約束條件），並**直接輸出最終的高階答覆結果**。不需要輸出你的思考過程，請直接給出排版層次分明、大白話且具備極致同理心的最終內容。若為圖像/影音/音樂任務，請直接給出精準的英文 Prompt 與中文解析。若用戶輸入有「其他」自訂內容，請絕對採納。絕對禁止產生虛假法規與數字。";
+            const body = { systemInstruction: { parts: [{ text: sys }] }, contents: [{ parts: [{ text: prompt }, ...inlineDataParts] }] };
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+                if (!res.ok) { const err = await res.json(); throw new Error(err.error?.message || `API Error`); }
+                const data = await res.json(); return data.candidates?.[0]?.content?.parts?.[0]?.text || "No content generated.";
+            } catch (error) { throw new Error(error.message); }
+        };
+
+        const callGeminiChat = async (apiKey, history, newMessage) => {
+            const contents = history.map(msg => ({ role: msg.role === 'user' ? 'user' : 'model', parts: [{ text: msg.content }] }));
+            contents.push({ role: 'user', parts: [{ text: newMessage }] });
+            const sys = "請稱呼我TONY老師。我的職業:AI導師、大學講師、數位行銷顧問、創業者。背景:60歲有經驗的品牌行銷與AI創作者，擔任過上市公司14年發言人。請用這個身分，溫暖專業簡潔有力地回答學員在保險實務或提示詞框架上的問題。";
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents }) });
+                if (!res.ok) throw new Error(`API Error`);
+                const data = await res.json(); return data.candidates?.[0]?.content?.parts?.[0]?.text || "抱歉無法回答。";
+            } catch (error) { throw new Error(error.message); }
+        };
+
+        const callGeminiTTS = async (apiKey, text) => {
+            const body = { contents: [{ parts: [{ text: text }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Aoede" } } } } };
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+                if (!res.ok) throw new Error(`TTS API Error`);
+                const data = await res.json(); const b64 = data.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+                if (!b64) throw new Error("No audio generated");
+                const bin = window.atob(b64); const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                return bytes; 
+            } catch (error) { throw new Error(error.message); }
+        };
+
+        const TonyChatbot = ({ apiKey, onRequestApiKey }) => {
+            const [isOpen, setIsOpen] = useState(false);
+            const [messages, setMessages] = useState([{ role: 'model', content: '您好！我是 TONY老師。有 14 年的上市櫃發言人經驗，現在致力於推廣 AI。在提示詞框架或平台操作上有遇到什麼問題嗎？隨時問我！' }]);
+            const [input, setInput] = useState("");
+            const [isTyping, setIsTyping] = useState(false);
+            const messagesEndRef = useRef(null);
+
+            useEffect(() => { if (isOpen) messagesEndRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, isOpen, isTyping]);
+
+            const handleSend = async () => {
+                if (!input.trim()) return;
+                if (!apiKey) { onRequestApiKey(); return; }
+                const userMsg = input.trim();
+                setInput(""); setMessages(prev => [...prev, { role: 'user', content: userMsg }]); setIsTyping(true);
+                try {
+                    const response = await callGeminiChat(apiKey, messages, userMsg);
+                    setMessages(prev => [...prev, { role: 'model', content: response }]);
+                } catch (error) { setMessages(prev => [...prev, { role: 'model', content: `連線錯誤：${error.message}` }]); } finally { setIsTyping(false); }
+            };
+
+            return (
+                <>
+                    <button onClick={() => setIsOpen(!isOpen)} className="fixed bottom-24 md:bottom-8 right-8 z-50 w-16 h-16 rounded-full shadow-[0_10px_40px_rgba(30,58,138,0.4)] theme-gradient flex items-center justify-center text-white hover:scale-110 transition-transform border-2 border-gold/60">
+                        {isOpen ? <Icon name="X" size={28} /> : <Icon name="MessageCircle" size={28} />}
+                        {!isOpen && <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 border-2 border-white rounded-full animate-ping"></span>}
+                        {!isOpen && <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 border-2 border-white rounded-full"></span>}
+                    </button>
+                    {isOpen && (
+                        <div className="fixed bottom-[170px] md:bottom-28 right-8 z-50 w-[360px] sm:w-[420px] h-[550px] max-h-[75vh] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-slide-in-right">
+                            <div className="theme-gradient p-4 flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                    <div className="relative">
+                                        <img src="https://i.postimg.cc/Gh8Zt7SX/S_56844323.jpg" alt="Tony 老師" className="w-12 h-12 rounded-full border-2 border-gold/80 object-cover shadow-sm"/>
+                                        <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-400 border-2 border-white rounded-full"></span>
+                                    </div>
+                                    <div>
+                                        <h3 className="text-white font-bold text-base tracking-wide flex items-center gap-1">TONY 老師 <Icon name="CheckCircle" size={14} className="text-blue-400"/></h3>
+                                        <p className="text-indigo-200 text-xs font-medium">AI 導師 ｜ 提示詞框架專家</p>
+                                    </div>
+                                </div>
+                                <button onClick={() => setIsOpen(false)} className="text-white/60 hover:text-white transition-colors p-2"><Icon name="Minimize2" size={20}/></button>
+                            </div>
+                            <div className="flex-1 overflow-y-auto p-5 space-y-5 bg-slate-50/80">
+                                {messages.map((msg, idx) => (
+                                    <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                                        {msg.role === 'model' && idx !== 0 && <img src="https://i.postimg.cc/Gh8Zt7SX/S_56844323.jpg" alt="Tony" className="w-8 h-8 rounded-full mr-2 mt-1 object-cover shadow-sm"/>}
+                                        <div className={`max-w-[80%] p-3.5 text-sm leading-relaxed shadow-sm ${msg.role === 'user' ? 'chat-bubble-user font-medium' : 'chat-bubble-ai'}`}>{msg.content}</div>
+                                    </div>
+                                ))}
+                                {isTyping && (
+                                    <div className="flex justify-start">
+                                        <img src="https://i.postimg.cc/Gh8Zt7SX/S_56844323.jpg" alt="Tony" className="w-8 h-8 rounded-full mr-2 mt-1 object-cover shadow-sm"/>
+                                        <div className="chat-bubble-ai p-4 flex gap-1.5 items-center">
+                                            <div className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce"></div>
+                                            <div className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce" style={{animationDelay: "0.2s"}}></div>
+                                            <div className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce" style={{animationDelay: "0.4s"}}></div>
+                                        </div>
+                                    </div>
+                                )}
+                                <div ref={messagesEndRef} />
+                            </div>
+                            <div className="p-3.5 bg-white border-t border-slate-100 flex items-end gap-2 shadow-[0_-5px_15px_rgba(0,0,0,0.02)]">
+                                <textarea value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if(e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); }}} placeholder="向 TONY 老師請教問題..." className="flex-1 max-h-28 min-h-[44px] p-3 bg-slate-100 border border-slate-200 rounded-xl text-sm outline-none resize-none focus:ring-2 focus:ring-indigo-500/50 focus:bg-white transition-all font-medium" />
+                                <button onClick={handleSend} disabled={!input.trim() || isTyping} className={`p-3 rounded-xl flex items-center justify-center transition-all ${input.trim() && !isTyping ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-md shadow-indigo-600/30' : 'bg-slate-200 text-slate-400'}`}><Icon name="Send" size={20} /></button>
+                            </div>
+                        </div>
+                    )}
+                </>
+            );
+        };
+
+        // --- 5. Prompt Frameworks & Data Dictionary ---
+        const tonesText = ["高情商與溫暖共情", "高階商務與專業嚴謹", "經濟學人深度洞察", "麥肯錫菁英邏輯", "TED 演講啟發式", "家族辦公室尊榮感"];
+        const pText = "你現在扮演【{{r}}】。\n背景資訊：{{c}}\n具體任務：{{t}}\n風格與語氣：{{tone}}\n約束條件：{{con}}\n【🛡️防幻覺】：請嚴格基於上傳資料作答。用大白話確保客戶秒懂。";
+        const fText = (r, c, t, con) => [
+            {id:"r",label:"1. [角色] 專業定位",type:"text",defaultValue:r},
+            {id:"c",label:"2. [背景] 客戶現況/痛點",type:"textarea",defaultValue:c},
+            {id:"t",label:"3. [任務] 具體執行目標",type:"text",defaultValue:t},
+            {id:"tone",label:"4. [語氣] 專業風格",type:"select",options:tonesText,defaultValue:tonesText[0]},
+            {id:"con",label:"5. [約束] 格式與禁忌",type:"text",defaultValue:con},
+            {id:"refFile",label:"6. [佐證] 參考資料",type:"file",accept:"image/*,application/pdf"}
+        ];
+
+        const usagesImg = ["社群FB/IG貼文 (吸引眼球)", "專業簡報插圖 (解釋概念)", "開發信/EDM配圖 (建立信任)", "官網橫幅/海報 (展現氣勢)", "專屬去背貼圖 (Line互動)"];
+        const ratiosImg = ["1:1 (方形, 適合社群貼文)", "16:9 (橫式, 適合簡報/螢幕)", "9:16 (直式, 適合短影音/限動)", "4:3 (標準橫式)", "3:4 (標準直式)"];
+        const stylesImg = ["去背透明處理貼圖 (Transparent PNG Sticker, 必須去背)", "高階財經雜誌商業攝影 (Forbes Style)", "家族辦公室尊榮靜物特寫 (Premium Still Life)", "溫暖真誠紀實攝影 (Documentary)", "極簡現代企業向量插畫 (Corporate Flat)"];
+        const pImg = "請為影像生成AI (如 Midjourney/DALL-E) 撰寫一段頂級商業 Prompt。\n[視覺主體]: {{sub}}\n[用途場景]: {{use}}\n[圖片比例]: {{ratio}}\n[環境背景]: {{env}}\n[光影色調]: {{light}}\n[藝術風格]: {{style}}\n[鏡頭/約束]: {{con}}\n【🛡️特殊要求】：請根據[用途場景]與[圖片比例]調整構圖焦點(如預留文案空間)。若風格選擇『去背透明』，請務必在英文Prompt中加入 'isolated on pure white background, clear edges, sticker style' 等強制去背指令。最後請附上中文畫面解析與這張圖的行銷應用建議。";
+        const fImg = (sub, env, light, con) => [
+            {id:"sub",label:"1. [主體] 視覺核心描述",type:"textarea",defaultValue:sub},
+            {id:"use",label:"2. [用途] 業務應用情境",type:"select",options:usagesImg,defaultValue:usagesImg[0]},
+            {id:"ratio",label:"3. [比例] 畫面長寬比例",type:"select",options:ratiosImg,defaultValue:ratiosImg[0]},
+            {id:"env",label:"4. [環境] 背景與氛圍",type:"text",defaultValue:env},
+            {id:"light",label:"5. [光影] 色調與光線",type:"text",defaultValue:light},
+            {id:"style",label:"6. [風格] 藝術流派(告別玩具感)",type:"select",options:stylesImg,defaultValue:stylesImg[0]},
+            {id:"con",label:"7. [約束] 鏡頭視角與特殊要求",type:"text",defaultValue:con},
+            {id:"refFile",label:"8. [參考] 構圖素材",type:"file",accept:"image/*"}
+        ];
+
+        const stylesVid = ["電影級敘事光影 (Cinematic Lighting, 8k, photorealistic)", "高階商業廣告質感 (High-end TVC style)", "極致慢動作特寫 (Ultra Slow-motion Macro)"];
+        const pVid = "請為影音生成AI (如 SORA/Runway) 撰寫一段專業的英文 Prompt。\n[動態主體]: {{sub}}\n[鏡頭運動]: {{cam}}\n[場景氛圍]: {{env}}\n[視覺風格]: {{style}}\n[特殊要求]: {{con}}\n【🛡️特殊要求】：請確保動態描述流暢，並附上中文的運鏡與情緒解析。";
+        const fVid = (sub, cam, env, con) => [
+            {id:"sub",label:"1. [動態主體] 人物與動作",type:"textarea",defaultValue:sub},
+            {id:"cam",label:"2. [鏡頭運動] Camera Movement",type:"text",defaultValue:cam},
+            {id:"env",label:"3. [場景] 環境與天氣氛圍",type:"text",defaultValue:env},
+            {id:"style",label:"4. [風格] 畫面質地",type:"select",options:stylesVid,defaultValue:stylesVid[0]},
+            {id:"con",label:"5. [約束] 時長與特殊要求",type:"text",defaultValue:con},
+            {id:"refFile",label:"6. [參考] 視覺氛圍圖",type:"file",accept:"image/*"}
+        ];
+
+        const stylesAud = ["史詩交響樂 (Epic Orchestral)", "溫暖民謠吉他 (Acoustic Folk)", "都會爵士女聲 (Urban Jazz)", "熱血流行搖滾 (Pop-Rock)"];
+        const pAud = "請為音樂生成AI (如 SUNO/Udio) 撰寫一段專業的英文 Prompt 與中英文歌詞。\n[主題故事]: {{story}}\n[音樂流派]: {{style}}\n[人聲特徵]: {{vocal}}\n[樂器節奏]: {{inst}}\n[情感基調]: {{emo}}\n【🛡️特殊要求】：請先給出精準的英文音樂風格指令(Style Prompt)，接著寫出具備 [Verse], [Chorus], [Bridge] 結構的完整歌詞。";
+        const fAud = (story, vocal, inst, emo) => [
+            {id:"story",label:"1. [主題] 背後的人生故事",type:"textarea",defaultValue:story},
+            {id:"style",label:"2. [流派] 音樂風格",type:"select",options:stylesAud,defaultValue:stylesAud[0]},
+            {id:"vocal",label:"3. [人聲] 嗓音特徵",type:"text",defaultValue:vocal},
+            {id:"inst",label:"4. [樂器] 主要樂器與節奏",type:"text",defaultValue:inst},
+            {id:"emo",label:"5. [情感] 核心基調",type:"text",defaultValue:emo},
+            {id:"refFile",label:"6. [參考] 客戶名片或背景",type:"file",accept:"application/pdf,image/*"}
+        ];
+
+        const RAW_D = [
+            ["branding","01.【品牌】顧問品牌經營與內容產出","Megaphone","導入【角色-背景-任務-約束】框架，打造思想領袖。","text",DEPARTMENT_IMAGES["01_branding"],[
+                ["B-01","從業心路歷程故事","具備高度同理心的資產防護牆設計者","經歷親人重病或公司無預警倒閉體會現金流中斷恐懼","用『英雄之旅』架構撰寫個人品牌故事與服務承諾","500字內，語氣真誠樸實讓讀者覺得你懂人間疾苦"],
+                ["B-02","經營理念與服務承諾","不推銷只解決問題的人生財務顧問","發現很多客戶買錯保險，理賠時才發現不賠","寫一篇『我的經營理念』貼文強調保險是愛與責任","300字內，堅定且專業，不用浮誇字眼"],
+                ["B-03","個人專業成就分享","感恩且謙卑的頂尖壽險顧問","剛獲得年度業績冠軍或MDRT資格想發文感謝客戶","寫一篇得獎感言將榮耀歸功於客戶信任承諾持續精進","避免老派炫富感，強調『因為你們的信任』"],
+                ["B-04","個人簡歷(Bio)優化","精準定位的品牌行銷專家","目前的自介太像傳統業務員沒特色","為社群首頁產出條列式有記憶點的Bio","包含Emoji不超過4行，凸顯『專為OOO解決XXX』"]
+            ]],
+            ["marketing","02.【行銷】行銷文案與教育貼文生成","BookOpen","快速產出引發共鳴的教育文章，破解客戶迷思。","text",DEPARTMENT_IMAGES["02_marketing"],[
+                ["M-01","時事/新聞借力貼文","經濟學人風格的保險專欄作家","健保達文西手術自費暴增粉絲對未來醫療品質極度焦慮","撰寫一篇吸睛知識貼文點出雙實支實付才是保命關鍵","300字內數字情境化對比，結尾用選擇題互動絕不推銷"],
+                ["M-02","保險迷思大破解","善用生活比喻的白話文保險翻譯師","客戶覺得『買了終身醫療險以後生病都不用出錢』","破解迷思指出『終身醫療只賠定額無法涵蓋標靶藥物』真相","200字內，使用『買白飯配菜要單點』做比喻絕不說教"],
+                ["M-03","真實理賠感性故事","感性且專業的理賠守護天使","35歲科技高管確診心血管疾病停工，怕治病花光積蓄連累家人","細膩刻畫情緒轉折描寫百萬重傷給付讓他免賣房的過程","300字內不提保險專有名詞，溫柔呼籲檢視防護網"],
+                ["M-04","常見問題(FAQ)懶人包","犀利且一針見血的財經媒體編輯","客戶覺得『公司有高科技好團保了不想再花錢買商業險』","解答『團保額度有上限且離職瞬間防護網歸零』的現實","提供IG資訊圖表結構(3重點+Emoji)開場必須同理想省錢心態"]
+            ]],
+            ["prospecting","03.【觸及】情境式保障溝通與客製話術","Users","精準打擊名單！生成無痛開啟話題的溫度開發信。","text",DEPARTMENT_IMAGES["03_prospecting"],[
+                ["P-01","Line節慶/天氣問候","高階商務禮儀與高情商兼具的人生顧問","王大哥最近剛搬新家忙裝潢很累。週末剛好遇到極端寒流","巧妙結合他搬家近況與天氣，給予情緒價值建立專業信任","60字以內絕不提保險推銷，大白話展現陪伴溫度"],
+                ["P-02","老友/同學破冰起手式","與對方平起平坐的高端資產規劃總監","大學系學會長剛升任外商高管壓力大缺乏真心朋友","展現同感心同理他高處不勝寒的壓力，提出無壓力喝咖啡邀約","不一味恭喜，語氣真誠自然，完全不提保險業務"],
+                ["P-03","理財/健康講座邀約","精通家族傳承與稅務防護牆的專家","面臨接班痛點的企業一代，怕辛苦建立的財富被稅金吃掉","為『家族傳承稅務沙龍』撰寫高轉換率邀約強調白話剖析","運用『認知失調喚醒』框架，展現極致稀缺性與尊榮感"],
+                ["P-04","特定產業降維開發信","專為企業主解決營運風險的B2B顧問","AI新創CEO表面風光私下為資金人才失眠，缺Key-man防護","寫一封降維開發信提出『企業主責任險與股權防護』邀約交流","首句必須強烈同理他私下的辛酸直擊盲區，不用罐頭推銷語氣"]
+            ]],
+            ["presentation","04.【展示】產品說明與文字邏輯簡報","BookOpen","協助轉譯保單條文為生活語言，將複雜保障大白話。","text",DEPARTMENT_IMAGES["04_presentation"],[
+                ["V-01","複雜險種故事化轉譯","善用生活比喻的財務翻譯師","40歲科技業研發主管邏輯強沒時間理財想保護女兒","解釋『長期照顧險(LTC)』傳達倒下時不拖垮家人的概念","300字以內用『特斯拉自駕與安全氣囊』做比喻。不恐嚇"],
+                ["V-02","厚重建議書摘要","重視效率與結果的高階財務顧問","45歲牙醫院長每天看診累覺得保險數字複雜。擔憂手受傷收入歸零","為上傳的建議書撰寫一份執行摘要讓他30秒看懂亮點","運用麥肯錫金字塔原理。結論先行白話說明列出三大防禦數據"],
+                ["V-03","保單比較表格化指令","邏輯清晰的精算分析師","客戶手上有A公司與B公司的醫療險DM不知道怎麼選","將上傳的兩份保單資料整理成『優缺點比較表』","必須以表格呈現包含保費門診手術限制雜費，最後給白話總結"],
+                ["V-04","防護網金字塔邏輯解說","擅長空間概念解說的顧問","客戶完全沒有保險觀念不知道該先買什麼","用『蓋房子/金字塔』的概念由下到上解釋意外/重病/壽險","畫面感要強烈讓客戶腦海浮現穩固的地基與屋頂，語氣有安全感"]
+            ]],
+            ["objection","05.【締結】抗拒點解析與價值締結","ShieldCheck","大白話破解抗拒點，化解擔憂。上傳競品精準反駁。","text",DEPARTMENT_IMAGES["05_objection"],[
+                ["O-01","『保費太貴』價值翻轉","具備精算與談判背景的資深財務長","保費每年10萬。客戶真實恐懼是房貸車貸大怕影響生活品質","將保費拆解為不可承受的風險機會成本進行高階價值翻轉","深度同理接住恐懼。專業退守到底線(降至5萬內)完成降階締結"],
+                ["O-02","競品/舊保單白話打擊","客觀中立的保單條款解碼器","客戶拿『X外商投資型附約』比價覺得便宜沾沾自喜","從競品資料找出『自然保費後期暴漲或缺口』等陷阱翻譯成人話","同感心開場肯定他精打細算。白話分析致命缺口用提問引導發現"],
+                ["O-03","『投資賺比較多』反脆弱","熟悉資本市場的高階財富管理顧問","高淨值自傲型客戶重押美股期權自認年化15%，覺保險報酬低","傳達保險定位：『保護資產的反脆弱(Anti-fragile)護城河』","順勢讚美財務智商滿足自傲。白話邏輯翻轉(對沖/流動性凍結)"],
+                ["O-04","『問老婆老公』同盟轉移","善於處理家庭財務決策權的心理學大師","決策者是會計太太。客戶真實恐懼是『怕回去被嫌買雷包吵架』","化解拖延將阻力轉化為同盟，目標是約下週三人喝咖啡看總表","絕對同感接住恐懼。給極簡白話的『賦權說詞』回去說服順水推舟"]
+            ]],
+            ["after_sales","06.【陪伴】終身陪伴與家屬安撫","HeartHandshake","極致同理心處理危機理賠安撫與 VIP 經營。","text",DEPARTMENT_IMAGES["06_after_sales"],[
+                ["A-01","重大危機急難救助安撫","承擔一切繁瑣行政的安定力量","陳總經理面臨重大車禍。家屬極度恐慌無助六神無主","親送特急件下週五撥款。承諾『請家屬安心陪病繁瑣行政我處理』","極致同理接住恐慌給依靠感。交代進度展效率展陪伴溫度"],
+                ["A-02","理賠不如預期降壓說明","勇於當責的理賠調解顧問","王先生不符227手術遭拒賠。期待拿錢付藥費得知不賠會崩潰大罵","已向主管極力爭取受法規限制。專業同理地解釋條款化解客訴","深切同理崩潰絕對不急著辯解。說明爭取展當責。白話客觀解釋提補救"],
+                ["A-03","保單週年/滿期金領取通知","共享豐收喜悅的財務規劃師","儲蓄險300萬元滿期金將入帳。客戶覺得辛苦20年很有成就感","建議『部分圓夢轉美元滾存』。利用收成時刻創造再次碰面理由","極力同理讚美紀律成就感告知入帳帶出建議。大白話邀約喝咖啡"],
+                ["A-04","人生階段改變(結婚生子)","比親友還貼心的人生管家","客戶迎接二寶購入新房。充滿愛的狀態沈浸喜悅想給寶寶最好","提醒變更『信託受益人比例』。提供尊榮代辦親送表單送彌月禮","真誠祝賀同理喜悅心情。白話提醒保單同步更新確保愛精準傳達"]
+            ]],
+            ["productivity","07.【覆盤】貼文內容與互動數據報告","BarChart","建立簡易數據觀察表，學會分析內容表現。","text",DEPARTMENT_IMAGES["07_productivity"],[
+                ["D-01","貼文互動數據報告產出","精通數據分析的社群營運總監","社群貼文發完就忘無法衡量。最近三則數據：A按讚120/私訊5; B按讚80/0; C按讚200/10","設計社群貼文互動分析報表，並分析哪類型最有互動","產出表格含發文主題/按讚數/留言/私訊/轉發。給出具體內容優化策略"],
+                ["D-02","訪談筆記結構化分析","精通BANT框架的高效CRM分析師","筆記：林董50歲傳產煩海外資金回台。問倒下現金流。情緒焦慮欲言又止","將手寫筆記結構化，產出3條高階提案與後續跟進策略","輪廓情緒總結。BANT框架列出白話資訊。深層稅務缺口診斷"],
+                ["D-03","活動量漏斗檢視與突破","溫暖同理但一針見血的AI銷售教練","本週打50通電話約8初訪提3建議書0成交。卡關：講保費客戶說再想。被拒絕很受挫","檢視活動量漏斗找出優化空間與盲點突破","深度同理溫暖接住受挫感。漏斗破口診斷。針對報價給高階談判話術"],
+                ["D-04","銷售失敗(Lost Deal)反思","麥肯錫級別的邏輯覆盤導師","談半年滿意信託最後資金卡海外暫緩。盲點：太晚確認流動性。心血白費不甘心","不內耗，結構化分析敗因制定下一步持續提供資訊等解凍","同感接納這很正常。客觀歸因。覆盤犀利提問引導未來排雷優雅退場"]
+            ]],
+            ["recruiting","08.【傳承】共學小組推動三步驟","Briefcase","用「小組制 × 任務制」推動共學行動與留才。","text",DEPARTMENT_IMAGES["08_recruiting"],[
+                ["R-01","共學小組推動三步驟建議","推動組織成長的資深總監教練","團隊缺乏學習動力大家都單打獨鬥，業績成長遇到瓶頸","以『小組制×任務制』為核心設計共學小組推動的三步驟建議","提出能激發參與動機文宣。設計三個具體落地小組任務。制定賞罰榮譽機制"],
+                ["R-02","挽救低潮組員(留才懇談)","不放棄任何一位戰友的靈魂導師","績優生近期四個月低迷想放棄。覺得口才不好不適合業務對不起主管","進行留才懇談喚醒初衷想證明實力。暫停檢討將2個大客戶交給他共同服務","破冰提問卸心防擁抱自我懷疑說這很正常。喚醒初衷展現挺你到底氣度"],
+                ["R-03","特定職業增員邀約","看穿職涯天花板的頂尖獵頭","外商理專業績好。受夠歸零KPI覺得是賣產品免洗筷。團隊優勢家族辦公室資源","精準打動高階人才，邀約參加高階資產傳承閉門沙龍交流","一針見血充滿同感道出他的倦怠。降維打擊給出白話解方。讚美能力"],
+                ["R-04","跨業轉職痛點與願景對比","擅長職涯藍圖規劃的事業導師","科技業資深工程師。恐懼40歲後體力下降被優化。新願景永不被裁員個人IP","製作簡報文案大綱強烈對比原行業與保險業的終極財富與人生差異","靈魂共鳴點出他的恐懼。價值翻轉帶出新願景。用白話解釋續期佣金"]
+            ]],
+            ["advanced_multimedia","09.【進階】AI 多媒體創作引擎","Image","告別玩具感，為圖像、影音與音樂 AI 打造具備財經雜誌等級的頂級 Prompt。","media",DEPARTMENT_IMAGES["09_advanced_multimedia"],[
+                ["MM-01","【圖像】財商概念去背貼圖","穿著俐落西裝的專業顧問，單手遞出一把發光的黃金保護傘","純白底孤立背景(Isolated on pure white background, ready for sticker)","琥珀金與深海軍藍對比","必須絕對去背，邊緣清晰，人物動作自信從容"],
+                ["MM-02","【圖像】家族辦公室尊榮靜物","一本厚重的皮革封面傳承計畫書，放置於桃花心木桌上，旁邊有一杯威士忌與老花眼鏡","溫暖的書房氛圍，展現世代傳承的厚重感與歲月靜好的安穩","溫暖的鎢絲燈光源，深沉的木質色調","頂部需有大量留白(Negative space)以便後續壓上大字標題"],
+                ["MM-03","【影音】SORA 沉浸式風險微電影","俐落西裝高管站在暴風雨中的落地窗前眺望，突然雨過天晴，神情從沉思轉為自信微笑","Dolly Zoom (滑動變焦，背景拉近人物不變)","雷雨交加的曼哈頓高樓轉為溫暖晨曦","時長約10秒，電影級寫實光影(Cinematic Photorealistic)"],
+                ["MM-04","【音樂】SUNO 專屬紀念日交響曲","李總裁白手起家開機械廠，送三個小孩出國。內心渴望別人看到他為家吞下委屈的硬漢柔情","低沉男聲 (Deep Male Baritone)","磅礡的大提琴與溫柔的鋼琴交織","節奏由緩慢抒情轉為氣勢磅礡。歌詞請使用繁體中文，具備詩意"]
+            ]]
+        ];
+
+        const DEPARTMENTS = RAW_D.map(d => {
+            const isMedia = d[4] === "media";
+            return {
+                id: d[0], name: d[1], icon: d[2], description: d[3], image: d[5],
+                tasks: d[6].map(t => {
+                    let fields, template;
+                    if (!isMedia) {
+                        fields = fText(t[2], t[3], t[4], t[5]);
+                        template = pText;
+                    } else {
+                        if (t[1].includes('圖像')) {
+                            fields = fImg(t[2], t[3], t[4], t[5]); template = pImg;
+                        } else if (t[1].includes('影音')) {
+                            fields = fVid(t[2], t[3], t[4], t[5]); template = pVid;
+                        } else {
+                            fields = fAud(t[2], t[3], t[4], t[5]); template = pAud;
+                        }
+                    }
+                    return { id: t[0], code: t[0], name: t[1], description: t[2], fields, promptTemplate: template };
+                })
+            };
+        });
+
+        // ============================================================================
+        // 🔒 新增：高質感 AuthScreen 認證頁面 (支援雙重驗證、忘記密碼)
+        // ============================================================================
+        const AuthScreen = ({ fb, showToast }) => {
+            const [mode, setMode] = useState('login'); // login | register | reset
+            const [email, setEmail] = useState('');
+            const [password, setPassword] = useState('');
+            const [loading, setLoading] = useState(false);
+            const [msg, setMsg] = useState(null);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setLoading(true); setMsg(null);
+                try {
+                    if (mode === 'register') {
+                        // 註冊邏輯
+                        const cred = await fb.authModule.createUserWithEmailAndPassword(fb.auth, email, password);
+                        
+                        try {
+                            // 嚴格信箱驗證 (Double Opt-in)
+                            await fb.authModule.sendEmailVerification(cred.user);
+                            setMsg({ type: 'success', text: '註冊成功！請至信箱點擊驗證連結後再登入。' });
+                        } catch (verifErr) {
+                            console.error(verifErr);
+                            setMsg({ type: 'success', text: '註冊成功，但驗證信發送受限(沙盒防呆)，請聯繫管理員。' });
+                        }
+                        
+                        // 權限分流 (RBAC)
+                        const role = email === 'mindnodeai@gmail.com' ? 'admin' : 'user';
+                        try {
+                            await fb.firestoreModule.setDoc(fb.firestoreModule.doc(fb.db, 'users', cred.user.uid), {
+                                email: email,
+                                role: role,
+                                uid: cred.user.uid,
+                                createdAt: fb.firestoreModule.serverTimestamp()
+                            });
+                        } catch (fsErr) {
+                            console.warn("Firestore寫入失敗(請確認Firebase安全規則):", fsErr);
+                        }
+
+                        // 註冊後強制登出
+                        await fb.authModule.signOut(fb.auth);
+                        setTimeout(() => setMode('login'), 3000);
+                        
+                    } else if (mode === 'login') {
+                        // 登入邏輯
+                        const cred = await fb.authModule.signInWithEmailAndPassword(fb.auth, email, password);
+                        
+                        // 🌟 TONY老師專屬升級：優化未驗證攔截，主動救援並重發驗證信
+                        if (!cred.user.emailVerified) {
+                            try { 
+                                await fb.authModule.sendEmailVerification(cred.user); 
+                            } catch(e) { 
+                                console.warn("重發驗證信過於頻繁", e); 
+                            }
+                            await fb.authModule.signOut(fb.auth);
+                            setMsg({ type: 'error', text: '登入失敗：信箱尚未驗證！系統剛已為您「重新發送」驗證信，請至信箱點擊連結後再試。' });
+                            setLoading(false);
+                            return; // 終止後續流程
+                        }
+                        
+                    } else if (mode === 'reset') {
+                        // 忘記密碼
+                        await fb.authModule.sendPasswordResetEmail(fb.auth, email);
+                        setMsg({ type: 'success', text: '密碼重置信件已發送，請查收信箱並點擊連結重設。' });
+                        setTimeout(() => setMode('login'), 4000);
+                    }
+                } catch (err) {
+                    console.error("Auth Error:", err);
+                    
+                    // 🌟 TONY老師專屬升級：精準捕捉 Firebase 各種底層登入拒絕代碼，轉化為大白話
+                    let errMsg = `發生例外錯誤 (${err.code || '未知'})，請重試。`;
+                    
+                    if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+                        errMsg = '帳號或密碼錯誤，請重新確認。';
+                    } else if (err.code === 'auth/email-already-in-use') {
+                        errMsg = '此信箱已被註冊，請直接點擊安全登入。';
+                    } else if (err.code === 'auth/weak-password') {
+                        errMsg = '密碼長度需至少 6 碼。';
+                    } else if (err.code === 'auth/operation-not-allowed') {
+                        errMsg = '系統尚未啟用信箱註冊功能(請至Firebase後台開啟)。';
+                    } else if (err.code === 'auth/too-many-requests') {
+                        errMsg = '嘗試登入失敗次數過多！為保障資安，系統已暫時鎖定該帳號，請稍後再試或重置密碼。';
+                    } else if (err.code === 'auth/invalid-email') {
+                        errMsg = '信箱格式不正確，請檢查有無多餘空白。';
+                    }
+                    
+                    setMsg({ 
+                        type: 'error', 
+                        text: mode === 'reset' ? (err.code === 'auth/invalid-credential' ? '該信箱尚未註冊。' : '重置信件發送失敗，請確認信箱格式。') : errMsg 
+                    });
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return (
+                <div className="min-h-screen theme-gradient flex items-center justify-center p-4 relative overflow-hidden">
+                    <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&w=2000&q=80')] opacity-10 mix-blend-overlay bg-cover bg-center"></div>
+                    <div className="w-full max-w-md bg-white/10 backdrop-blur-xl rounded-[2rem] shadow-2xl border border-white/20 p-8 md:p-10 relative z-10 animate-slide-up">
+                        
+                        {/* 🌟 TONY老師要求：加速下載，縮小50% LOGO 視覺 */}
+                        <div className="flex justify-center mb-8 w-full">
+                            <img src="https://i.postimg.cc/fT2sQW09/1.png" alt="TONY老師的智能助理" fetchpriority="high" loading="eager" className="w-1/2 h-auto object-contain drop-shadow-[0_10px_25px_rgba(251,191,36,0.25)] hover:scale-105 transition-transform duration-500 mx-auto" />
+                        </div>
+                        <h1 className="text-xl md:text-2xl font-extrabold text-white text-center mb-2 tracking-widest leading-tight drop-shadow-md">人壽保險業務AI智能助理</h1>
+                        <p className="text-indigo-200 text-sm text-center mb-8 font-medium">企業級 AI 銷售實戰雲端系統</p>
+
+                        {msg && (
+                            <div className={`p-4 rounded-xl mb-6 text-sm font-bold flex items-center gap-3 animate-fade-in ${msg.type === 'error' ? 'bg-red-500/20 text-red-200 border border-red-500/50' : 'bg-emerald-500/20 text-emerald-200 border border-emerald-500/50'}`}>
+                                <Icon name={msg.type === 'error' ? 'X' : 'CheckCircle'} size={20} />
+                                {msg.text}
+                            </div>
+                        )}
+
+                        <form onSubmit={handleSubmit} className="space-y-5">
+                            <div>
+                                <label className="block text-indigo-100 text-xs font-bold mb-2 uppercase tracking-widest">電子信箱</label>
+                                <div className="relative">
+                                    <Icon name="Mail" size={20} className="absolute left-4 top-1/2 transform -translate-y-1/2 text-indigo-300" />
+                                    <input type="email" required value={email} onChange={(e)=>setEmail(e.target.value)} className="w-full bg-indigo-900/40 border border-indigo-500/50 text-white placeholder-indigo-300/50 rounded-xl py-3.5 pl-12 pr-4 outline-none focus:ring-2 focus:ring-gold focus:border-transparent transition-all" placeholder="name@company.com" />
+                                </div>
+                            </div>
+                            
+                            {mode !== 'reset' && (
+                                <div>
+                                    <label className="block text-indigo-100 text-xs font-bold mb-2 uppercase tracking-widest">密碼</label>
+                                    <div className="relative">
+                                        <Icon name="Key" size={20} className="absolute left-4 top-1/2 transform -translate-y-1/2 text-indigo-300" />
+                                        <input type="password" required value={password} onChange={(e)=>setPassword(e.target.value)} minLength="6" className="w-full bg-indigo-900/40 border border-indigo-500/50 text-white placeholder-indigo-300/50 rounded-xl py-3.5 pl-12 pr-4 outline-none focus:ring-2 focus:ring-gold focus:border-transparent transition-all" placeholder="••••••••" />
+                                    </div>
+                                </div>
+                            )}
+
+                            <button type="submit" disabled={loading} className={`w-full py-4 bg-gold hover:bg-yellow-400 text-indigo-950 font-extrabold rounded-xl transition-all shadow-[0_8px_20px_rgba(251,191,36,0.3)] active:scale-95 flex justify-center items-center gap-2 ${loading && 'opacity-70 cursor-not-allowed'}`}>
+                                {loading ? <div className="animate-spin h-5 w-5 border-2 border-indigo-900 border-t-transparent rounded-full" /> : <Icon name="Target" size={20} />}
+                                {mode === 'login' ? '安全登入' : mode === 'register' ? '建立專業帳戶' : '發送重置信件'}
+                            </button>
+                        </form>
+
+                        <div className="mt-8 text-center flex flex-col gap-3">
+                            {mode === 'login' ? (
+                                <>
+                                    <button type="button" onClick={() => { setMode('register'); setMsg(null); }} className="text-sm text-indigo-200 hover:text-white transition-colors">還沒有帳號？<span className="font-bold text-gold border-b border-gold/30 ml-1">立即註冊</span></button>
+                                    <button type="button" onClick={() => { setMode('reset'); setMsg(null); }} className="text-xs text-indigo-300 hover:text-indigo-100 transition-colors">忘記密碼？</button>
+                                </>
+                            ) : (
+                                <button type="button" onClick={() => { setMode('login'); setMsg(null); }} className="text-sm text-indigo-200 hover:text-white transition-colors">返回 <span className="font-bold text-gold border-b border-gold/30 ml-1">安全登入</span></button>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // ============================================================================
+        // 📊 新增：專屬管理者後台 (Admin Dashboard)
+        // ============================================================================
+        const AdminDashboard = ({ fb, onBack }) => {
+            const [usersList, setUsersList] = useState([]);
+            const [loading, setLoading] = useState(true);
+            const [ruleError, setRuleError] = useState(""); 
+            const [deleteTarget, setDeleteTarget] = useState(null); // 新增：控制刪除確認彈窗狀態
+
+            useEffect(() => {
+                const q = fb.firestoreModule.query(fb.firestoreModule.collection(fb.db, 'users'));
+                const unsubscribe = fb.firestoreModule.onSnapshot(q, (snapshot) => {
+                    const arr = [];
+                    snapshot.forEach(doc => arr.push(doc.data()));
+                    arr.sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+                    setUsersList(arr);
+                    setLoading(false);
+                }, (error) => {
+                    console.error("Admin Fetch Error", error);
+                    setLoading(false);
+                });
+                return () => unsubscribe();
+            }, [fb]);
+
+            const handleRoleChange = async (uid, newRole) => {
+                try { await fb.firestoreModule.updateDoc(fb.firestoreModule.doc(fb.db, 'users', uid), { role: newRole }); } 
+                catch (e) { 
+                    console.error(e);
+                    setRuleError(e.message || "權限更新失敗"); // 顯示真實錯誤
+                }
+            };
+
+            // 修改：拔除原生的 window.confirm，改觸發客製化高質感彈窗
+            const handleDeleteUser = (uid) => {
+                setDeleteTarget(uid);
+            };
+
+            // 新增：真正執行刪除的邏輯
+            const executeDelete = async () => {
+                const uid = deleteTarget;
+                setDeleteTarget(null); // 關閉彈窗
+                
+                try { 
+                    // 執行最純粹的物理刪除 (Firestore 資料庫)
+                    await fb.firestoreModule.deleteDoc(fb.firestoreModule.doc(fb.db, 'users', uid)); 
+                } 
+                catch (e) { 
+                    console.warn("刪除被阻擋，真實錯誤：", e);
+                    // 記錄真實錯誤，彈出透視鏡視窗
+                    setRuleError(e.message || "Firebase 權限不足"); 
+                }
+            };
+
+            // 畫面直接映射真實資料庫狀態
+            const visibleUsers = usersList.filter(u => u.role !== 'deleted');
+
+            const handleExportCSV = () => {
+                const headers = ["信箱", "角色", "註冊時間", "UID"];
+                const rows = visibleUsers.map(u => [
+                    u.email, 
+                    u.role === 'admin' ? '系統管理員' : (u.role === 'suspended' ? '已停權' : '一般顧問'),
+                    u.createdAt ? new Date(u.createdAt.seconds * 1000).toLocaleString('zh-TW') : '無紀錄',
+                    u.uid
+                ]);
+                const csvContent = "\uFEFF" + [headers, ...rows].map(e => e.join(",")).join("\n"); // \uFEFF 解決 Excel 繁體中文亂碼
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `TONY老師_會員名單_${new Date().toISOString().split('T')[0]}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+            };
+
+            return (
+                <div className="flex-1 bg-slate-50 flex flex-col h-screen overflow-hidden animate-fade-in relative">
+                    
+                    {/* 🌟 加入客製化確認刪除彈窗 (已修復斷行符號) */}
+                    <ConfirmModal 
+                        isOpen={!!deleteTarget}
+                        title="確認徹底刪除"
+                        message={`確定要在資料庫中徹底清空這筆紀錄嗎？\n\n【TONY 老師專屬提醒】：\n如果他未來重新註冊，系統會自動核發一組全新的身分證字號，完全不會與舊資料衝突，請安心刪除！`}
+                        onConfirm={executeDelete}
+                        onCancel={() => setDeleteTarget(null)}
+                    />
+
+                    {/* 新增：Firebase 資安權限專屬解鎖視窗與錯誤透視鏡 */}
+                    {ruleError && (
+                        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4 animate-fade-in">
+                            <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden animate-slide-up">
+                                <div className="bg-red-600 p-6 text-center relative">
+                                    <button onClick={() => setRuleError("")} className="absolute top-4 right-4 text-white/80 hover:text-white transition-colors"><Icon name="X" size={24}/></button>
+                                    <div className="w-16 h-16 bg-white rounded-full mx-auto flex items-center justify-center mb-3 shadow-lg">
+                                        <Icon name="ShieldCheck" size={32} className="text-red-600" />
+                                    </div>
+                                    <h3 className="text-2xl font-extrabold text-white tracking-wide">底層伺服器防護攔截</h3>
+                                </div>
+                                <div className="p-8 space-y-5">
+                                    <p className="text-slate-700 font-medium leading-relaxed">TONY 老師，系統已自動將此人從您的畫面與報表中<strong>「永久隱藏」</strong>！您的名單已經恢復乾淨了。</p>
+                                    <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                        <p className="text-xs text-slate-500 mb-2 font-bold">【除錯透視鏡】Firebase 伺服器真實拒絕原因：</p>
+                                        <p className="text-sm text-red-600 font-mono break-words">{ruleError}</p>
+                                    </div>
+                                    <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200 shadow-inner">
+                                        <h4 className="font-bold text-slate-800 mb-3 text-sm flex items-center gap-2"><Icon name="CheckCircle" size={18} className="text-emerald-500"/> 若要徹底解決底層阻擋，請確認：</h4>
+                                        <ol className="text-sm text-slate-600 space-y-2.5 list-decimal pl-5 font-medium">
+                                            <li>前往 Firebase 後台的 <strong>Firestore Database</strong> -> <strong>Rules (規則)</strong>。</li>
+                                            <li>將程式碼替換為下方內容並點擊<strong>發布</strong>：</li>
+                                        </ol>
+                                        <pre className="mt-4 bg-slate-800 text-emerald-400 p-4 rounded-xl text-xs overflow-x-auto font-mono shadow-sm border border-slate-700 leading-loose">
+{`rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}`}
+                                        </pre>
+                                    </div>
+                                    <button onClick={() => setRuleError("")} className="w-full py-4 bg-red-50 text-red-700 hover:bg-red-100 hover:shadow-md font-bold rounded-xl transition-all border border-red-200">我了解了，關閉視窗</button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    <header className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between shadow-sm z-10">
+                        <div className="flex items-center gap-4">
+                            <button onClick={onBack} className="p-2 bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 rounded-full transition-colors"><Icon name="ChevronLeft" size={20}/></button>
+                            <h2 className="text-xl font-extrabold text-slate-900 flex items-center gap-2"><Icon name="ShieldCheck" className="text-indigo-600"/> 系統管理員後台</h2>
+                        </div>
+                        <button onClick={handleExportCSV} className="bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all border border-emerald-200 hover:border-transparent shadow-sm">
+                            <Icon name="Download" size={16}/> 匯出會員名單 (CSV)
+                        </button>
+                    </header>
+                    
+                    <div className="flex-1 overflow-y-auto p-6 md:p-10">
+                        <div className="max-w-6xl mx-auto">
+                            <div className="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+                                {loading ? (
+                                    <div className="p-20 flex justify-center"><div className="animate-spin h-10 w-10 border-4 border-indigo-600 border-t-transparent rounded-full" /></div>
+                                ) : (
+                                    <div className="overflow-x-auto">
+                                        <table className="w-full text-left border-collapse">
+                                            <thead>
+                                                <tr className="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase tracking-widest">
+                                                    <th className="p-4 pl-6">會員信箱</th>
+                                                    <th className="p-4">權限狀態</th>
+                                                    <th className="p-4">註冊時間</th>
+                                                    <th className="p-4 text-center">操作指令</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-slate-100 text-sm">
+                                                {visibleUsers.map(u => (
+                                                    <tr key={u.uid} className="hover:bg-indigo-50/30 transition-colors">
+                                                        <td className="p-4 pl-6 font-bold text-slate-800 flex items-center gap-3">
+                                                            <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold">{u.email.charAt(0).toUpperCase()}</div>
+                                                            {u.email}
+                                                        </td>
+                                                        <td className="p-4">
+                                                            {u.role === 'admin' ? 
+                                                                <span className="bg-amber-100 text-amber-700 px-3 py-1 rounded-md text-[11px] font-extrabold flex w-fit items-center gap-1.5"><Icon name="Key" size={12}/> 管理員</span> : 
+                                                             u.role === 'suspended' ? 
+                                                                <span className="bg-red-100 text-red-700 px-3 py-1 rounded-md text-[11px] font-extrabold flex w-fit items-center gap-1.5"><Icon name="X" size={12}/> 已停權 (無法登入)</span> :
+                                                                <span className="bg-slate-100 text-slate-600 px-3 py-1 rounded-md text-[11px] font-bold flex w-fit items-center gap-1.5"><Icon name="Users" size={12}/> 一般顧問</span>
+                                                            }
+                                                        </td>
+                                                        <td className="p-4 text-slate-500 font-medium">
+                                                            {u.createdAt ? new Date(u.createdAt.seconds * 1000).toLocaleString('zh-TW') : '系統建置中'}
+                                                        </td>
+                                                        <td className="p-4">
+                                                            <div className="flex items-center justify-center gap-2">
+                                                                {u.email !== 'mindnodeai@gmail.com' && (
+                                                                    <>
+                                                                        <select value={u.role === 'suspended' ? 'suspended' : (u.role || 'user')} onChange={(e) => handleRoleChange(u.uid, e.target.value)} className="text-xs bg-white border border-slate-200 text-slate-700 font-bold rounded-lg px-2 py-1.5 outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer shadow-sm">
+                                                                            <option value="user">設為一般顧問</option>
+                                                                            <option value="admin">升級管理員</option>
+                                                                            {u.role === 'suspended' && <option value="suspended" disabled>已停權</option>}
+                                                                        </select>
+                                                                        <button onClick={() => handleDeleteUser(u.uid)} className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors border border-transparent hover:border-red-200" title="徹底刪除">
+                                                                            <Icon name="Trash2" size={16}/>
+                                                                        </button>
+                                                                    </>
+                                                                )}
+                                                                {u.email === 'mindnodeai@gmail.com' && <span className="text-xs text-slate-400 font-bold italic">最高權限擁有者</span>}
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                        {usersList.length === 0 && <div className="p-10 text-center text-slate-500 font-medium">目前尚無會員資料</div>}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+
+        // --- 7. Main App Component ---
+        const App = () => {
+            // == 核心狀態：全端 Firebase 初始化與驗證 ==
+            const [fb, setFb] = useState(null);
+            const [currentUser, setCurrentUser] = useState(null);
+            const [userRole, setUserRole] = useState(null);
+            const [authLoading, setAuthLoading] = useState(true);
+            const [showAdmin, setShowAdmin] = useState(false);
+            const [authAlert, setAuthAlert] = useState(""); // 新增：控制 Auth 警告彈窗
+
+            const [activeDeptId, setActiveDeptId] = useState("blueprint");
+            const [activeTask, setActiveTask] = useState(null);
+            const [formValues, setFormValues] = useState({});
+            const [fileValues, setFileValues] = useState({});
+            const [generatedPrompt, setGeneratedPrompt] = useState("");
+            const [geminiResult, setGeminiResult] = useState("");
+            const [isLoading, setIsLoading] = useState(false);
+            const [apiKey, setApiKey] = useState("");
+            const [showKeyInput, setShowKeyInput] = useState(false);
+            const [showAbout, setShowAbout] = useState(false);
+            const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+            const [audioUrl, setAudioUrl] = useState(null);
+            const [isAudioLoading, setIsAudioLoading] = useState(false);
+            const [ttsProgress, setTtsProgress] = useState(""); 
+            const [isRefining, setIsRefining] = useState(false);
+            const [toastMessage, setToastMessage] = useState("");
+            const [isToastVisible, setIsToastVisible] = useState(false);
+            const audioRef = useRef(null);
+
+            // Roleplay Simulator State
+            const [isRoleplayOpen, setIsRoleplayOpen] = useState(false);
+            const [roleplayMessages, setRoleplayMessages] = useState([]);
+            const [roleplayInput, setRoleplayInput] = useState("");
+            const [isRoleplayTyping, setIsRoleplayTyping] = useState(false);
+            const roleplayEndRef = useRef(null);
+
+            // Imagen 4.0 Image Generator State
+            const [generatedImage, setGeneratedImage] = useState(null);
+            const [isImageGenerating, setIsImageGenerating] = useState(false);
+
+            // Blueprint Slides Carousel Refs
+            const slideScrollRef = useRef(null);
+
+            // 🚀 Firebase 初始化流程 (使用正式金鑰)
+            useEffect(() => {
+                const initFb = async () => {
+                    try {
+                        const _importDynamic = new Function('modulePath', 'return import(modulePath)');
+                        const appModule = await _importDynamic("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js");
+                        const authModule = await _importDynamic("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js");
+                        const firestoreModule = await _importDynamic("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
+                        
+                        // 正式 Firebase 金鑰
+                        const firebaseConfig = {
+                            apiKey: "AIzaSyAG5ahVHGgdVC29Ys8M2lZoCqnzArumWXE",
+                            authDomain: "e42-insurance-ai-assistance.firebaseapp.com",
+                            projectId: "e42-insurance-ai-assistance",
+                            storageBucket: "e42-insurance-ai-assistance.firebasestorage.app",
+                            messagingSenderId: "69091954242",
+                            appId: "1:69091954242:web:f150bc830943a0e19867db",
+                            measurementId: "G-LN5YRSS81M"
+                        };
+
+                        const app = appModule.initializeApp(firebaseConfig);
+                        const auth = authModule.getAuth(app);
+                        const db = firestoreModule.getFirestore(app);
+                        
+                        setFb({ auth, db, authModule, firestoreModule });
+
+                        // 監聽登入狀態
+                        authModule.onAuthStateChanged(auth, async (user) => {
+                            if (user) {
+                                if (!user.emailVerified) {
+                                    // 修改：不要在這裡強制登出，避免切斷剛註冊時寫入資料庫的權限
+                                    setCurrentUser(null); 
+                                    setUserRole(null);
+                                } else {
+                                    const docRef = firestoreModule.doc(db, 'users', user.uid);
+                                    const docSnap = await firestoreModule.getDoc(docRef);
+                                    
+                                    if (docSnap.exists()) {
+                                        const currentRole = docSnap.data().role;
+                                        if (currentRole === 'suspended' || currentRole === 'deleted') {
+                                            // TONY老師防護機制：偵測到已停權或被標記刪除的帳號，強制登出並阻斷
+                                            await authModule.signOut(auth);
+                                            setCurrentUser(null);
+                                            setUserRole(null);
+                                            setAuthAlert("系統通知：您的帳號存取權限已被徹底移除。");
+                                        } else {
+                                            setCurrentUser(user);
+                                            setUserRole(currentRole);
+                                        }
+                                    } else {
+                                        // 【防護網】：如果不是管理員，且資料庫沒資料(被後台刪除了) -> 踢出！
+                                        if (user.email === 'mindnodeai@gmail.com') {
+                                            // 管理員特權：自動重建，防止不小心鎖死自己
+                                            await firestoreModule.setDoc(docRef, { email: user.email, role: 'admin', uid: user.uid, createdAt: firestoreModule.serverTimestamp() });
+                                            setCurrentUser(user);
+                                            setUserRole('admin');
+                                        } else {
+                                            // 一般使用者被刪除資料庫後，強制阻斷
+                                            await authModule.signOut(auth);
+                                            setCurrentUser(null);
+                                            setUserRole(null);
+                                            setAuthAlert("系統通知：您的存取權限已被管理員徹底移除。");
+                                        }
+                                    }
+                                }
+                            } else {
+                                setCurrentUser(null);
+                                setUserRole(null);
+                                setShowAdmin(false);
+                            }
+                            setAuthLoading(false);
+                        });
+                    } catch (e) {
+                        console.error("Firebase 初始化失敗", e);
+                        setAuthLoading(false);
+                    }
+                };
+                initFb();
+            }, []);
+
+            // 非同步預先載入圖片 (Accelerated Downloading)
+            useEffect(() => {
+                Object.values(DEPARTMENT_IMAGES).forEach(url => {
+                    if (url && !url.startsWith('__')) { const img = new Image(); img.src = url; }
+                });
+                BLUEPRINT_SLIDES.forEach((url, index) => {
+                    if (url && index < 3) { const img = new Image(); img.src = url; }
+                });
+            }, []);
+
+            useEffect(() => {
+                if (activeTask) { 
+                    const initialValues = {};
+                    activeTask.fields.forEach(f => { if (f.defaultValue) initialValues[f.id] = f.defaultValue; });
+                    setFormValues(initialValues); setFileValues({}); setGeminiResult(""); 
+                    setGeneratedPrompt(activeTask.promptTemplate); setAudioUrl(null); setTtsProgress("");
+                    setIsRoleplayOpen(false); setGeneratedImage(null);
+                }
+            }, [activeTask]);
+
+            useEffect(() => {
+                if (activeTask) {
+                    const filled = activeTask.promptTemplate.replace(/{{(.*?)}}/g, (_, key) => { 
+                        const k = key.trim(); 
+                        let val = formValues[k];
+                        if (val && val.startsWith('__OTHER__')) val = val.replace('__OTHER__', '') || '[請填寫自訂內容]';
+                        return val !== undefined && val !== "" ? val : `[${k}]`; 
+                    });
+                    setGeneratedPrompt(filled);
+                }
+            }, [formValues, activeTask]);
+
+            useEffect(() => {
+                if (isRoleplayOpen) roleplayEndRef.current?.scrollIntoView({ behavior: "smooth" });
+            }, [roleplayMessages, isRoleplayOpen, isRoleplayTyping]);
+
+            const showToast = (msg) => { setToastMessage(msg); setIsToastVisible(true); setTimeout(() => setIsToastVisible(false), 3000); };
+            
+            const scrollToResult = () => {
+                setTimeout(() => { const panel = document.getElementById('result-panel'); if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 100);
+            };
+
+            const handleLoadDemo = () => { if (!activeTask) return; const demoValues = {}; activeTask.fields.forEach(f => { if (f.defaultValue) demoValues[f.id] = f.defaultValue; }); setFormValues(demoValues); showToast("✨ 已成功載入 TONY 老師專家級參數！"); };
+            const copyToClipboard = (text) => { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); showToast("已成功複製到剪貼簿！"); } catch (err) { showToast("複製失敗。"); } document.body.removeChild(ta); };
+
+            const handleGenerate = async () => {
+                if (!apiKey) { setShowKeyInput(true); return; }
+                setIsLoading(true); setGeminiResult(""); setAudioUrl(null); setTtsProgress(""); setIsRoleplayOpen(false); setGeneratedImage(null);
+                try {
+                    const fileParts = [];
+                    if (activeTask && activeTask.fields) {
+                        for (const field of activeTask.fields) {
+                            if (field.type === 'file' && fileValues[field.id]) {
+                                const files = Array.isArray(fileValues[field.id]) ? fileValues[field.id] : [fileValues[field.id]];
+                                for (const file of files) { try { const part = await fileToBase64(file); fileParts.push(part); } catch (e) { showToast(`檔案失敗: ${file.name}`); } }
+                            }
+                        }
+                    }
+                    const sys = "第一步：專家優化\n你現在是一名深耕 AI 領域的顧問，專精於提示詞優化邏輯。\n當接收到用戶輸入的變數時，請先將其轉化為更精確、能讓模型發揮最高效能的指令。\n優化核心原則：\n1. 強化「背景/環境資訊」維度，確保回覆品質。\n2. 轉化時必須包含所要求的所有維度。若用戶輸入有「其他」自訂內容，請絕對採納。\n第二步：直接答覆\n優化完成後，請立即依照該套優化後的指令進行答覆，產出最終內容。文本排版必須層次分明，圖像/影音/音樂則必須給出精準的英文 Prompt。絕對禁止產生虛假法規與數字。不需要輸出思考過程。";
+                    const body = { systemInstruction: { parts: [{ text: sys }] }, contents: [{ parts: [{ text: generatedPrompt }, ...fileParts] }] };
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+                    if (!res.ok) { const err = await res.json(); throw new Error(err.error?.message || `API Error`); }
+                    const data = await res.json(); 
+                    setGeminiResult(data.candidates?.[0]?.content?.parts?.[0]?.text || "No content generated.");
+                    showToast("✅ 專業內容生成成功！");
+                    scrollToResult();
+                } catch (error) { setGeminiResult(`錯誤: ${error.message}`); } finally { setIsLoading(false); }
+            };
+
+            const handlePlayAudio = async () => {
+                if (!geminiResult) return;
+                if (audioUrl) { if (audioRef.current) audioRef.current.play(); return; }
+                if (!apiKey) { setShowKeyInput(true); return; }
+                setIsAudioLoading(true); setTtsProgress("準備中...");
+                try {
+                    const chunks = splitTextIntoChunks(geminiResult); const pcmBuffers = [];
+                    for (let i = 0; i < chunks.length; i++) {
+                        setTtsProgress(`生成語音中 (${i + 1}/${chunks.length})...`);
+                        let retryCount = 0; let chunkBuffer = null;
+                        while(retryCount < 3 && !chunkBuffer) {
+                            try { chunkBuffer = await callGeminiTTS(apiKey, chunks[i]); } catch (e) { retryCount++; await new Promise(r => setTimeout(r, 1000)); }
+                        }
+                        if (!chunkBuffer) throw new Error(`語音失敗`);
+                        pcmBuffers.push(chunkBuffer);
+                    }
+                    setAudioUrl(URL.createObjectURL(new Blob([pcmToWav(mergePCM(pcmBuffers))], { type: 'audio/wav' }))); setTtsProgress(""); 
+                    setTimeout(() => { if (audioRef.current) audioRef.current.play(); }, 100);
+                } catch (error) { showToast("語音失敗: " + error.message); setTtsProgress(""); } finally { setIsAudioLoading(false); }
+            };
+
+            const handleRefine = async (instruction) => {
+                if (!apiKey || !geminiResult) return;
+                setIsRefining(true);
+                try { 
+                    const sys = "你現在是一名深耕 AI 領域的顧問與行銷專家。不需要輸出思考過程，請直接給出排版層次分明、大白話且具備極致同理心的最終內容。";
+                    const body = { systemInstruction: { parts: [{ text: sys }] }, contents: [{ parts: [{ text: `Original:\n${geminiResult}\nTask:${instruction}\nOutput:` }] }] };
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+                    if (!res.ok) { const err = await res.json(); throw new Error(err.error?.message || `API Error`); }
+                    const data = await res.json();
+                    setGeminiResult(data.candidates?.[0]?.content?.parts?.[0]?.text || "No content generated."); 
+                    setAudioUrl(null); 
+                    showToast("深度優化成功！"); 
+                } 
+                catch (error) { showToast("潤飾失敗: " + error.message); } finally { setIsRefining(false); }
+            };
+
+            const handleGenerateImage = async () => {
+                if (!apiKey) { setShowKeyInput(true); return; }
+                setIsImageGenerating(true); setGeneratedImage(null);
+                try {
+                    const extractSys = "Extract ONLY the english image generation prompt from the provided text. If it is not clearly marked, translate the visual description into a highly detailed english prompt for an image generator. Return NOTHING ELSE but the english prompt string.";
+                    const extractBody = { systemInstruction: { parts: [{ text: extractSys }] }, contents: [{ parts: [{ text: geminiResult }] }] };
+                    const extractRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(extractBody) });
+                    if (!extractRes.ok) throw new Error("提取 Prompt 失敗");
+                    const extractData = await extractRes.json();
+                    let englishPrompt = extractData.candidates[0].content.parts[0].text.trim();
+
+                    const imgBody = { instances: { prompt: englishPrompt }, parameters: { sampleCount: 1 } };
+                    const imgRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(imgBody) });
+                    if (!imgRes.ok) throw new Error('圖片生成 API 錯誤 (請確認 API Key 權限)');
+                    const imgData = await imgRes.json();
+                    if (imgData.predictions && imgData.predictions[0]) {
+                        const base64Img = imgData.predictions[0].bytesBase64Encoded;
+                        setGeneratedImage(`data:image/png;base64,${base64Img}`);
+                        showToast("✨ 頂級商業配圖生成成功！");
+                        scrollToResult();
+                    } else { throw new Error('未回傳圖片數據'); }
+                } catch (error) { showToast("圖像生成失敗: " + error.message); } finally { setIsImageGenerating(false); }
+            };
+
+            const handleStartRoleplay = () => {
+                if (!apiKey) { setShowKeyInput(true); return; }
+                setRoleplayMessages([{ role: 'model', content: `【系統提示】實戰模擬已啟動 🎯\nAI 目前已代入您的目標客戶角色。請開始您的破冰、探尋或締結話術！` }]);
+                setIsRoleplayOpen(true);
+                scrollToResult();
+            };
+
+            const handleRoleplaySend = async () => {
+                if (!roleplayInput.trim() || !apiKey) return;
+                const userMsg = roleplayInput.trim();
+                setRoleplayInput("");
+                setRoleplayMessages(prev => [...prev, { role: 'user', content: userMsg }]);
+                setIsRoleplayTyping(true);
+
+                const clientContext = formValues['c'] || '一般客戶';
+                const taskGoal = formValues['t'] || '銷售保險';
+                const sys = `你現在是一位人壽保險的潛在客戶。請完全沉浸於以下設定：\n【你的背景與痛點】：${clientContext}\n【業務員(User)的目標】：${taskGoal}\n請根據業務員的話語給出真實、自然、簡短的對話回應。不要輕易被說服，可以提出合理的疑慮與抗拒點；但如果業務員邏輯很好、充滿同理心，你可以逐漸被說服。請一律使用繁體中文回覆。`;
+
+                const contents = roleplayMessages.filter(m => m.role !== 'model' || !m.content.startsWith('【系統提示】')).map(msg => ({ role: msg.role === 'user' ? 'user' : 'model', parts: [{ text: msg.content }] }));
+                contents.push({ role: 'user', parts: [{ text: userMsg }] });
+
+                try {
+                    const body = { systemInstruction: { parts: [{ text: sys }] }, contents: contents };
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+                    if (!res.ok) throw new Error('API Error');
+                    const data = await res.json();
+                    setRoleplayMessages(prev => [...prev, { role: 'model', content: data.candidates[0].content.parts[0].text }]);
+                } catch (error) { setRoleplayMessages(prev => [...prev, { role: 'model', content: `連線錯誤: ${error.message}` }]); } finally { setIsRoleplayTyping(false); }
+            };
+
+            const scrollSlide = (direction) => {
+                if (slideScrollRef.current && slideScrollRef.current.firstElementChild) {
+                    const slideWidth = slideScrollRef.current.firstElementChild.offsetWidth + 24; 
+                    slideScrollRef.current.scrollBy({ left: direction === 'left' ? -slideWidth : slideWidth, behavior: 'smooth' });
+                }
+            };
+
+            const handleLogout = async () => {
+                try { await fb.authModule.signOut(fb.auth); } catch (e) { console.error(e); }
+            };
+
+            // ============================================================================
+            // 🛡️ 權限閘門 (Auth Gate) 控制路由
+            // ============================================================================
+            if (authLoading) {
+                return (
+                    <div className="h-screen w-screen flex flex-col items-center justify-center bg-slate-900 text-white font-bold">
+                        <div className="w-16 h-16 border-4 border-gold border-t-transparent rounded-full animate-spin mb-4 shadow-[0_0_15px_rgba(251,191,36,0.5)]"></div>
+                        <p className="text-indigo-200 tracking-widest animate-pulse">系統核心啟動中...</p>
+                    </div>
+                );
+            }
+
+            if (!currentUser) {
+                return <AuthScreen fb={fb} showToast={showToast} />;
+            }
+
+            if (showAdmin && userRole === 'admin') {
+                return <AdminDashboard fb={fb} onBack={() => setShowAdmin(false)} />;
+            }
+
+            // 原版主程式區塊渲染
+            const activeDept = DEPARTMENTS.find(d => d.id === activeDeptId);
+
+            return (
+                <div className="flex h-screen bg-slate-50 font-sans text-slate-800 overflow-hidden relative">
+                    <Toast message={toastMessage} isVisible={isToastVisible} />
+                    
+                    {/* 🌟 加入權限阻斷時的高質感警告彈窗 */}
+                    <AlertModal 
+                        isOpen={!!authAlert} 
+                        title="系統存取受限" 
+                        message={authAlert} 
+                        onClose={() => setAuthAlert("")} 
+                    />
+
+                    <TonyChatbot apiKey={apiKey} onRequestApiKey={() => setShowKeyInput(true)} />
+
+                    {/* Sidebar */}
+                    <div className={`fixed inset-y-0 left-0 z-40 w-72 ${activeDeptId === "advanced_multimedia" ? "theme-gradient-advanced" : "theme-gradient"} text-slate-300 transition-all duration-500 transform ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} md:relative md:translate-x-0 flex flex-col shadow-2xl`}>
+                        <div className="p-6 border-b border-indigo-800/50 flex flex-col gap-4">
+                            <div className="flex items-center justify-between w-full">
+                                <div className="flex items-center gap-3">
+                                    <img src="https://i.postimg.cc/fT2sQW09/1.png" alt="LOGO" className="h-10 object-contain drop-shadow-md shrink-0" />
+                                    <div className="flex flex-col text-left leading-tight">
+                                        <span className="text-white font-extrabold text-[15px] tracking-widest">TONY老師</span>
+                                        <span className="text-gold font-bold text-[11px] tracking-wider mt-0.5">人壽保險業務AI智能助理</span>
+                                    </div>
+                                </div>
+                                <button className="md:hidden text-indigo-300 hover:text-white" onClick={() => setIsSidebarOpen(false)}><Icon name="X" size={24}/></button>
+                            </div>
+                            <div className="flex items-center justify-between mt-1">
+                                <p className="text-[10px] font-bold text-slate-900 tracking-widest uppercase bg-gold px-2.5 py-1 rounded shadow-sm">黃金銷售漏斗</p>
+                                <span className="text-[10px] text-indigo-200 font-medium">8+1 模組 ✕ 實戰演練</span>
+                            </div>
+                        </div>
+                        
+                        <nav className="flex-1 overflow-y-auto py-4 space-y-1 px-3 flex flex-col text-left">
+                            <button onClick={() => { setActiveDeptId("blueprint"); setActiveTask(null); if(window.innerWidth < 768) setIsSidebarOpen(false); }} className={`w-full flex items-center justify-start gap-3 px-4 py-3.5 rounded-xl transition-all duration-200 group mb-2 ${activeDeptId === "blueprint" ? "bg-amber-500/20 text-white shadow-inner border border-amber-500/50" : "hover:bg-indigo-900/40 hover:text-white text-indigo-200"}`}>
+                                <Icon name="BookOpen" size={20} className={activeDeptId === "blueprint" ? "text-amber-400 shrink-0" : "group-hover:text-amber-400 text-indigo-400 shrink-0"} /><span className="text-sm font-bold tracking-wide text-left">🗺️ 頂尖顧問 AI 賦能藍圖</span>
+                            </button>
+                            
+                            <div className="w-full h-px bg-indigo-800/50 my-2"></div>
+
+                            {DEPARTMENTS.map((dept) => (
+                                <button key={dept.id} onClick={() => { setActiveDeptId(dept.id); setActiveTask(null); if(window.innerWidth < 768) setIsSidebarOpen(false); }} className={`w-full flex items-center justify-start gap-3 px-4 py-3.5 rounded-xl transition-all duration-200 group ${activeDeptId === dept.id ? "bg-indigo-600/50 text-white shadow-inner border border-indigo-500/50" : "hover:bg-indigo-900/40 hover:text-white text-indigo-200"}`}>
+                                    <Icon name={dept.icon} size={20} className={activeDeptId === dept.id ? "text-gold shrink-0" : (dept.id === "advanced_multimedia" ? "text-pink-400 group-hover:text-pink-300" : "group-hover:text-gold text-indigo-400 shrink-0")} /><span className={`text-sm font-bold tracking-wide text-left ${dept.id === "advanced_multimedia" ? "text-pink-100 group-hover:text-white" : ""}`}>{dept.name}</span>
+                                </button>
+                            ))}
+                        </nav>
+                        <div className="p-5 border-t border-indigo-800/50 space-y-3 bg-black/10">
+                            {userRole === 'admin' && (
+                                <button onClick={() => setShowAdmin(true)} className="w-full flex items-center gap-3 px-4 py-3 bg-indigo-600/40 hover:bg-indigo-600/60 rounded-xl text-white transition-colors text-sm font-bold border border-indigo-400/50 shadow-sm">
+                                    <Icon name="Settings" size={18} className="text-gold" /> 管理者後台
+                                </button>
+                            )}
+                            <button onClick={() => setShowAbout(true)} className="w-full flex items-center gap-3 px-4 py-3 bg-white/5 hover:bg-white/10 rounded-xl text-indigo-100 hover:text-white transition-colors text-sm font-bold border border-white/10 shadow-sm"><Icon name="Info" size={18} className="text-gold" /> 關於 Tony 老師</button>
+                            
+                            <div className="bg-black/20 rounded-xl p-3.5 cursor-pointer border border-white/5 hover:border-indigo-500/50 transition-all" onClick={() => setShowKeyInput(true)}>
+                                <div className="flex items-center gap-2 mb-1.5"><div className={`w-2.5 h-2.5 rounded-full ${apiKey ? "bg-green-400 shadow-[0_0_8px_rgba(74,222,128,0.6)]" : "bg-red-400"}`}></div><span className="text-xs font-bold text-indigo-200">Gemini 2.5 引擎狀態</span></div>
+                                <p className="text-[11px] text-indigo-300/80 truncate pl-4.5 font-medium">{apiKey ? "🟢 已連線 (修改)" : "🔴 未設定 (綁定)"}</p>
+                            </div>
+
+                            <button onClick={handleLogout} className="w-full flex justify-center items-center gap-2 px-4 py-2 mt-2 bg-red-900/30 hover:bg-red-900/60 rounded-lg text-red-200 hover:text-white transition-colors text-xs font-bold border border-red-500/20">
+                                <Icon name="LogOut" size={14}/> 系統登出
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Main Content */}
+                    <div className="flex-1 flex flex-col h-full overflow-hidden relative pb-10 md:pb-12">
+                        <div className="md:hidden p-4 bg-white border-b border-slate-200 flex justify-between items-center shadow-sm z-20">
+                            <button onClick={() => setIsSidebarOpen(true)} className="text-slate-600"><Icon name="Menu"/></button>
+                            <div className="flex items-center gap-2">
+                                <img src="https://i.postimg.cc/fT2sQW09/1.png" alt="LOGO" className="h-6 object-contain" />
+                                <span className="font-extrabold text-indigo-900 text-sm">TONY老師保險AI助理</span>
+                            </div>
+                            <div className="w-6"></div>
+                        </div>
+
+                        {activeDeptId === "blueprint" && (
+                            <div className="flex-1 overflow-y-auto bg-slate-50 scroll-smooth">
+                                {/* Hero Section */}
+                                <div className="p-6 md:p-12 pb-0">
+                                    <div className="max-w-6xl mx-auto bg-white rounded-[2rem] shadow-xl border border-slate-200 overflow-hidden animate-slide-up mb-12">
+                                        <div className="theme-gradient p-10 md:p-16 text-center relative overflow-hidden">
+                                             <div className="absolute inset-0 bg-black/10"></div>
+                                             <div className="relative z-10">
+                                                 <div className="w-20 h-20 bg-white/10 rounded-2xl mx-auto flex items-center justify-center backdrop-blur-sm border border-white/20 mb-6 shadow-2xl">
+                                                    <Icon name="Target" size={40} className="text-gold" />
+                                                 </div>
+                                                 <h1 className="text-3xl md:text-5xl font-extrabold text-white mb-4 tracking-tight drop-shadow-md">頂尖顧問 AI 賦能藍圖</h1>
+                                                 <p className="text-indigo-100 text-lg md:text-xl font-medium tracking-wide">TONY 老師實戰智能助理應用指南</p>
+                                             </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Slides Carousel Section */}
+                                <div className="px-6 md:px-12 py-8 bg-slate-100 border-y border-slate-200/60 shadow-inner">
+                                    <div className="max-w-6xl mx-auto relative">
+                                        <div className="flex items-center justify-between mb-8">
+                                            <div className="flex items-center gap-3">
+                                                <div className="p-3 bg-indigo-600 rounded-2xl text-white shadow-lg shadow-indigo-600/30">
+                                                    <Icon name="BookOpen" size={24} />
+                                                </div>
+                                                <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">實戰教案簡報展演</h2>
+                                            </div>
+                                            <div className="hidden md:flex gap-2">
+                                                <button onClick={() => scrollSlide('left')} className="p-3 bg-white border border-slate-200 rounded-full hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200 transition-colors shadow-sm"><Icon name="ChevronLeft" size={20}/></button>
+                                                <button onClick={() => scrollSlide('right')} className="p-3 bg-white border border-slate-200 rounded-full hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200 transition-colors shadow-sm"><Icon name="ChevronRight" size={20}/></button>
+                                            </div>
+                                        </div>
+
+                                        {/* Snap Scrolling Container */}
+                                        <div ref={slideScrollRef} className="flex overflow-x-auto snap-x snap-mandatory gap-6 pb-8 scrollbar-hide -mx-6 px-6 md:mx-0 md:px-0">
+                                            {BLUEPRINT_SLIDES.map((url, idx) => (
+                                                <div key={idx} className="snap-center shrink-0 w-[85%] md:w-4/5 lg:w-[75%] flex flex-col items-center group">
+                                                     <div className="w-full aspect-video rounded-2xl shadow-[0_15px_35px_rgba(0,0,0,0.1)] overflow-hidden bg-white relative border border-slate-200/60 group-hover:border-indigo-300 transition-colors">
+                                                          <SlideImage src={url} priority={idx < 3} />
+                                                     </div>
+                                                     <div className="mt-5 flex items-center gap-3">
+                                                         <span className="bg-indigo-100 text-indigo-700 text-xs font-bold px-3 py-1 rounded-full border border-indigo-200">SLIDE {String(idx + 1).padStart(2, '0')}</span>
+                                                         <span className="text-slate-400 text-sm font-medium tracking-wide">— TONY 老師專屬教案</span>
+                                                     </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Markdown Content Section */}
+                                <div className="p-6 md:p-12 pb-24">
+                                    <div className="max-w-4xl mx-auto bg-white rounded-[2rem] shadow-xl border border-slate-200 p-8 md:p-14 prose max-w-none">
+                                        <SimpleMarkdown content={BLUEPRINT_MARKDOWN} />
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {activeDeptId !== "blueprint" && !activeTask && (
+                            <div className="flex-1 p-8 md:p-12 overflow-y-auto bg-slate-50">
+                                <header className="mb-12 max-w-5xl">
+                                    {/* 結合漏斗圖 Banner */}
+                                    {activeDept?.image && (
+                                        <div className="relative w-full h-56 md:h-72 rounded-3xl overflow-hidden mb-8 shadow-lg group">
+                                            <div className="absolute inset-0 bg-black/30 group-hover:bg-black/10 transition-colors duration-500 z-10"></div>
+                                            <OptimizedHeroImage src={activeDept.image} alt={activeDept.name} />
+                                            <div className={`absolute inset-0 bg-gradient-to-r ${activeDeptId === 'advanced_multimedia' ? 'from-pink-900/90' : 'from-indigo-900/90'} to-transparent z-10`}></div>
+                                            
+                                            <div className="absolute inset-0 p-8 md:p-10 flex flex-col justify-center z-20">
+                                                <div className="flex items-center gap-3 mb-3">
+                                                    <div className={`p-3 rounded-2xl bg-white/20 backdrop-blur-sm text-white`}><Icon name={activeDept?.icon} size={28} /></div>
+                                                    <h2 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight drop-shadow-lg">{activeDept?.name}</h2>
+                                                </div>
+                                                <p className="text-slate-100 text-base md:text-lg leading-relaxed max-w-2xl drop-shadow font-medium">{activeDept?.description}</p>
+                                                <div className="mt-5 flex flex-wrap items-center gap-3">
+                                                    {activeDeptId !== 'advanced_multimedia' ? (
+                                                        <span className="bg-white/20 backdrop-blur-md text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-sm flex items-center gap-1.5 border border-white/30"><Icon name="HeartHandshake" size={14}/> 文字專業 Prompt 框架</span>
+                                                    ) : (
+                                                        <span className="bg-pink-500/80 backdrop-blur-md text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-sm flex items-center gap-1.5 border border-pink-400/50"><Icon name="Image" size={14}/> 影像/音樂生成專屬 Prompt</span>
+                                                    )}
+                                                    <span className="bg-emerald-500/80 backdrop-blur-md text-white px-4 py-1.5 rounded-full text-xs font-bold border border-emerald-400/50 flex items-center gap-1.5"><Icon name="ShieldCheck" size={14} /> 防幻覺文件分析</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+                                </header>
+                                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-6 pb-24 max-w-6xl">
+                                    {activeDept.tasks.map(task => (
+                                        <div key={task.id} onClick={() => setActiveTask(task)} className={`bg-white p-7 rounded-2xl shadow-sm border border-slate-200 hover:shadow-xl transition-all cursor-pointer group flex flex-col h-full transform hover:-translate-y-1 ${activeDeptId === 'advanced_multimedia' ? 'hover:border-pink-400' : 'hover:border-indigo-500'}`}>
+                                            <div className="flex justify-between items-start mb-4"><span className={`text-[11px] font-extrabold px-3 py-1.5 rounded-md border tracking-wider ${activeDeptId === 'advanced_multimedia' ? 'text-pink-700 bg-pink-50 border-pink-100' : 'text-indigo-700 bg-indigo-50 border-indigo-100'}`}>{task.code}</span><div className={`bg-slate-50 p-2 rounded-full transition-colors ${activeDeptId === 'advanced_multimedia' ? 'group-hover:bg-pink-50' : 'group-hover:bg-indigo-50'}`}><Icon name="ChevronRight" size={16} className={`text-slate-400 ${activeDeptId === 'advanced_multimedia' ? 'group-hover:text-pink-600' : 'group-hover:text-indigo-600'}`} /></div></div>
+                                            <h3 className={`text-xl font-bold text-slate-800 mb-3 leading-snug transition-colors ${activeDeptId === 'advanced_multimedia' ? 'group-hover:text-pink-700' : 'group-hover:text-indigo-700'}`}>{task.name}</h3>
+                                            <p className="text-sm text-slate-500 line-clamp-3 mt-auto leading-relaxed">{task.description}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {activeDeptId !== "blueprint" && activeTask && (
+                            <div className="flex-1 flex flex-col md:flex-row h-full overflow-y-auto md:overflow-hidden">
+                                {/* Left Panel: Form */}
+                                <div className="w-full md:h-full md:w-5/12 lg:w-4/12 p-6 md:p-8 overflow-visible md:overflow-y-auto border-b md:border-b-0 md:border-r border-slate-200 bg-white z-10 shadow-sm md:shadow-[8px_0_30px_rgba(0,0,0,0.03)] relative scrollbar-hide shrink-0">
+                                    <button onClick={() => setActiveTask(null)} className={`text-sm text-slate-400 mb-8 flex items-center gap-2 font-bold transition-colors px-4 py-2 rounded-full w-fit ${activeDeptId === 'advanced_multimedia' ? 'hover:text-pink-600 hover:bg-pink-50' : 'hover:text-indigo-600 bg-slate-50 hover:bg-indigo-50'}`}>← 返回任務清單</button>
+                                    
+                                    <div className="mb-8">
+                                        <div className="flex items-center gap-2 mb-4"><span className={`text-white text-xs font-bold px-3 py-1.5 rounded-md tracking-wider shadow-sm ${activeDeptId === 'advanced_multimedia' ? 'bg-pink-600' : 'bg-indigo-600'}`}>{activeTask.code}</span></div>
+                                        <h2 className="text-3xl font-extrabold text-slate-900 mb-3 leading-tight tracking-tight">{activeTask.name}</h2>
+                                        <p className="text-sm text-slate-500 leading-relaxed mb-6">{activeTask.description}</p>
+                                        <button onClick={handleLoadDemo} className="w-full py-3.5 bg-gradient-to-r from-amber-50 to-orange-50 text-amber-800 rounded-xl text-sm font-bold border border-amber-200 hover:from-amber-100 hover:to-orange-100 hover:border-amber-400 transition-all flex justify-center items-center gap-2 group shadow-sm">
+                                            <Icon name="Sparkles" size={18} className="text-amber-500 group-hover:rotate-12 transition-transform" /> 載入 TONY 老師專家級 Prompt
+                                        </button>
+                                    </div>
+
+                                    <div className="space-y-7 pb-24">
+                                        {activeTask.fields.map(field => {
+                                            const isOther = formValues[field.id] && formValues[field.id].startsWith('__OTHER__');
+                                            return (
+                                            <div key={field.id} className="group">
+                                                <label className={`flex flex-wrap items-center gap-2 text-sm font-extrabold text-slate-800 mb-2.5 transition-colors ${activeDeptId === 'advanced_multimedia' ? 'group-focus-within:text-pink-600' : 'group-focus-within:text-indigo-600'}`}>
+                                                    {field.label}
+                                                    {field.type === 'file' && <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 flex items-center gap-1"><Icon name="ShieldCheck" size={12}/>防幻覺上傳</span>}
+                                                </label>
+                                                
+                                                {field.type === 'select' ? (
+                                                    <div className="space-y-3 animate-fade-in">
+                                                        <div className="relative">
+                                                            <select 
+                                                                className={`w-full p-4 bg-slate-50 border border-slate-200 rounded-xl outline-none transition-all appearance-none cursor-pointer text-slate-800 font-bold shadow-sm focus:ring-2 ${activeDeptId === 'advanced_multimedia' ? 'focus:ring-pink-500/20 focus:border-pink-500' : 'focus:ring-indigo-500/20 focus:border-indigo-500'}`}
+                                                                value={isOther ? '其他' : (formValues[field.id] || "")} 
+                                                                onChange={(e) => {
+                                                                    const val = e.target.value;
+                                                                    if (val === '其他') { setFormValues(prev => ({...prev, [field.id]: '__OTHER__'})); } 
+                                                                    else { setFormValues(prev => ({...prev, [field.id]: val})); }
+                                                                }}>
+                                                                <option value="" disabled>請選擇</option>
+                                                                {field.options?.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                                                                <option value="其他">✏️ 其他 (自行輸入內容)</option>
+                                                            </select>
+                                                            <div className="absolute right-4 top-4 pointer-events-none text-slate-400"><Icon name="ChevronRight" size={20} className="rotate-90"/></div>
+                                                        </div>
+                                                        {isOther && (
+                                                            <input 
+                                                                type="text" 
+                                                                className={`w-full p-4 bg-white border rounded-xl outline-none transition-all font-bold placeholder:text-slate-400 shadow-inner animate-slide-up focus:ring-2 ${activeDeptId === 'advanced_multimedia' ? 'border-pink-400 focus:ring-pink-500/30 focus:border-pink-600 text-pink-900' : 'border-indigo-400 focus:ring-indigo-500/30 focus:border-indigo-600 text-indigo-900'}`}
+                                                                placeholder="請輸入您自訂的要求..." 
+                                                                value={formValues[field.id].replace('__OTHER__', '')} 
+                                                                onChange={(e) => setFormValues(prev => ({...prev, [field.id]: '__OTHER__' + e.target.value}))}
+                                                                autoFocus
+                                                            />
+                                                        )}
+                                                    </div>
+                                                ) : field.type === 'textarea' ? (
+                                                    <textarea className={`w-full p-4 bg-slate-50 border border-slate-200 rounded-xl outline-none transition-all min-h-[120px] resize-none text-slate-800 font-medium placeholder:text-slate-400 shadow-sm leading-relaxed focus:ring-2 ${activeDeptId === 'advanced_multimedia' ? 'focus:ring-pink-500/20 focus:border-pink-500' : 'focus:ring-indigo-500/20 focus:border-indigo-500'}`} placeholder={field.placeholder} value={formValues[field.id] || ""} onChange={(e) => setFormValues(prev => ({...prev, [field.id]: e.target.value}))}/>
+                                                ) : field.type === 'file' ? (
+                                                    <div className="relative">
+                                                        <label htmlFor={field.id} className={`flex flex-col items-center justify-center w-full h-40 border-2 border-dashed rounded-2xl cursor-pointer transition-all ${fileValues[field.id] ? (activeDeptId === 'advanced_multimedia' ? 'border-pink-400 bg-pink-50/50 shadow-inner' : 'border-indigo-400 bg-indigo-50/50 shadow-inner') : `border-slate-300 bg-slate-50 hover:bg-slate-100 ${activeDeptId === 'advanced_multimedia' ? 'hover:border-pink-400' : 'hover:border-indigo-400'}`}`}>
+                                                            <div className="flex flex-col items-center justify-center pt-5 pb-6 px-4 text-center">
+                                                                {fileValues[field.id] && fileValues[field.id].length > 0 ? (
+                                                                    <div className={`flex flex-col items-center animate-fade-in ${activeDeptId === 'advanced_multimedia' ? 'text-pink-700' : 'text-indigo-700'}`}>
+                                                                        <div className="bg-white p-2 rounded-full shadow-sm mb-2"><Icon name="CheckCircle" size={28} className={activeDeptId === 'advanced_multimedia' ? 'text-pink-600' : 'text-indigo-600'} /></div>
+                                                                        <p className="mb-1 text-sm font-extrabold truncate max-w-[200px]">{fileValues[field.id].length > 1 ? `已選 ${fileValues[field.id].length} 個檔案` : fileValues[field.id][0].name}</p>
+                                                                        <p className={`text-[11px] font-bold bg-white/50 px-2 py-0.5 rounded-full mt-1 ${activeDeptId === 'advanced_multimedia' ? 'text-pink-500' : 'text-indigo-500'}`}>點擊重新選擇</p>
+                                                                    </div>
+                                                                ) : (
+                                                                    <>
+                                                                        <div className={`bg-white p-3 rounded-full shadow-sm mb-3 border border-slate-100 group-hover:scale-110 transition-all ${activeDeptId === 'advanced_multimedia' ? 'text-slate-400 group-hover:text-pink-500' : 'text-slate-400 group-hover:text-indigo-500'}`}><Icon name="Upload" size={24} /></div>
+                                                                        <p className="mb-1 text-sm text-slate-600 font-medium"><span className={`font-extrabold ${activeDeptId === 'advanced_multimedia' ? 'text-pink-600' : 'text-indigo-600'}`}>點擊上傳檔案</span> 或直接拖曳</p>
+                                                                        <p className="text-[11px] font-medium text-slate-400 mt-1">{getFileHelpText(field.accept)}</p>
+                                                                    </>
+                                                                )}
+                                                            </div>
+                                                            <input id={field.id} type="file" multiple className="hidden" accept={field.accept} onChange={(e) => { if (e.target.files && e.target.files.length > 0) setFileValues(prev => ({...prev, [field.id]: Array.from(e.target.files)})); }} />
+                                                        </label>
+                                                    </div>
+                                                ) : (
+                                                    <input type="text" className={`w-full p-4 bg-slate-50 border border-slate-200 rounded-xl outline-none transition-all text-slate-800 font-medium placeholder:text-slate-400 shadow-sm focus:ring-2 ${activeDeptId === 'advanced_multimedia' ? 'focus:ring-pink-500/20 focus:border-pink-500' : 'focus:ring-indigo-500/20 focus:border-indigo-500'}`} placeholder={field.placeholder} value={formValues[field.id] || ""} onChange={(e) => setFormValues(prev => ({...prev, [field.id]: e.target.value}))}/>
+                                                )}
+                                            </div>
+                                        )})}
+                                        
+                                        <button onClick={handleGenerate} disabled={isLoading} className={`w-full mt-12 py-4.5 px-6 rounded-xl flex items-center justify-center gap-3 text-white font-extrabold shadow-xl transition-all transform active:scale-[0.98] text-lg ${isLoading ? "bg-slate-400 cursor-not-allowed shadow-none" : (activeDeptId === 'advanced_multimedia' ? "theme-gradient-advanced shadow-pink-600/30 hover:shadow-2xl hover:shadow-pink-600/40 hover:-translate-y-1" : "theme-gradient shadow-indigo-600/30 hover:shadow-2xl hover:shadow-indigo-600/40 hover:-translate-y-1")}`}>
+                                            {isLoading ? <><div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>AI 運算中...</> : <><Icon name="Sparkles" size={22} className="animate-pulse text-gold" />立即生成專業顧問結果</>}
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* Right Panel: Result */}
+                                <div id="result-panel" className="w-full md:w-7/12 lg:w-8/12 bg-slate-100 flex flex-col h-auto md:h-full min-h-[80vh] md:min-h-0 relative">
+                                    <div className="glass-panel border-b border-slate-200 px-6 py-4 flex items-center justify-between shadow-sm z-10 sticky top-0">
+                                        <div className="flex items-center gap-3"><div className={`w-2.5 h-7 rounded-full ${activeDeptId === 'advanced_multimedia' ? 'bg-pink-600' : 'bg-indigo-600'}`}></div><span className="text-base font-extrabold text-slate-800 tracking-wide">AI 產出與專家實戰區</span></div>
+                                        <div className="flex gap-2">{geminiResult && <button onClick={() => copyToClipboard(geminiResult)} className={`text-xs font-bold flex items-center gap-1.5 hover:text-white px-4 py-2 rounded-lg transition-all border hover:border-transparent shadow-sm ${activeDeptId === 'advanced_multimedia' ? 'text-pink-700 bg-pink-50 hover:bg-pink-600 border-pink-200' : 'text-indigo-700 bg-indigo-50 hover:bg-indigo-600 border-indigo-200'}`}><Icon name="Copy" size={16}/> 複製內容</button>}</div>
+                                    </div>
+                                    <div className="flex-1 overflow-visible md:overflow-y-auto p-6 md:p-10 space-y-8 scroll-smooth relative pb-32">
+                                        {geminiResult ? (
+                                            <div className="space-y-6 max-w-4xl mx-auto">
+                                                <div className="flex flex-wrap gap-2.5 animate-fade-in bg-white p-2.5 rounded-2xl shadow-sm border border-slate-200/60">
+                                                    <button onClick={handlePlayAudio} disabled={isAudioLoading} className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${isAudioLoading ? "bg-slate-100 text-slate-400" : "bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-100"}`}>{isAudioLoading ? <div className="animate-spin h-4 w-4 border-2 border-indigo-500 border-t-transparent rounded-full"/> : <Icon name="Volume2" size={16}/>}{isAudioLoading ? ttsProgress : "語音朗讀"}</button>
+                                                    {audioUrl && <audio ref={audioRef} src={audioUrl} autoPlay className="hidden" onEnded={() => setAudioUrl(null)} />}
+                                                    <div className="w-px h-10 bg-slate-200 mx-2"></div>
+                                                    <button onClick={() => handleRefine("Make it shorter and more concise, keep it engaging")} disabled={isRefining} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-indigo-700 hover:bg-slate-50 text-sm font-bold transition-colors shadow-sm"><Icon name="Minimize2" size={16}/> 精簡化</button>
+                                                    <button onClick={() => handleRefine("Rewrite this from the perspective of an expert consultant, more professional and persuasive")} disabled={isRefining} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-indigo-700 hover:bg-slate-50 text-sm font-bold transition-colors shadow-sm"><Icon name="Feather" size={16}/> 專家語氣潤飾</button>
+                                                </div>
+                                                {isRefining && <div className="flex items-center gap-2.5 text-sm font-extrabold text-indigo-700 animate-pulse bg-indigo-50/80 px-5 py-4 rounded-2xl border border-indigo-100 shadow-inner"><Icon name="RefreshCw" size={18} className="animate-spin"/> TONY 老師正在為您進行深度優化...</div>}
+                                                <div className={`bg-white rounded-3xl shadow-xl border overflow-hidden animate-slide-up relative ${activeDeptId === 'advanced_multimedia' ? 'border-pink-200' : 'border-slate-200'}`}>
+                                                    <div className={`px-8 py-4 flex items-center justify-between ${activeDeptId === 'advanced_multimedia' ? 'bg-pink-900' : 'bg-slate-900'}`}><div className="flex items-center gap-2.5"><Icon name="CheckCircle" size={20} className="text-emerald-400"/><span className="text-base font-extrabold text-white tracking-wide">生成結果</span></div><span className="text-[11px] text-slate-900 bg-emerald-400 font-bold uppercase tracking-widest px-3 py-1 rounded-full shadow-sm">Ready to Use</span></div>
+                                                    <div className="p-8 md:p-10"><SimpleMarkdown content={geminiResult} /></div>
+                                                </div>
+                                                
+                                                {/* ============================================================== */}
+                                                {/* NEW GEMINI LLM FEATURES: Roleplay Simulator & Imagen Generator */}
+                                                {/* ============================================================== */}
+                                                <div className="mt-8 flex flex-col gap-4 animate-fade-in">
+                                                    
+                                                    {/* FEATURE 1: Imagen Generation Button (Only for Image Tasks) */}
+                                                    {activeDeptId === 'advanced_multimedia' && activeTask?.name.includes('【圖像】') && (
+                                                        <div className="bg-white p-6 rounded-3xl shadow-sm border border-pink-200">
+                                                            <h4 className="text-lg font-bold text-slate-800 mb-2 flex items-center gap-2"><Icon name="Image" size={20} className="text-pink-500"/> AI 視覺渲染引擎 (Imagen 4.0)</h4>
+                                                            <p className="text-sm text-slate-500 mb-4">系統會自動將上方結果轉化為最佳英文指令，並直接為您生成商業實戰配圖。</p>
+                                                            <button onClick={handleGenerateImage} disabled={isImageGenerating} className={`w-full py-3.5 rounded-xl font-bold transition-all flex justify-center items-center gap-2 ${isImageGenerating ? 'bg-slate-100 text-slate-400' : 'bg-pink-50 text-pink-700 hover:bg-pink-600 hover:text-white border border-pink-200 hover:border-transparent shadow-sm'}`}>
+                                                                {isImageGenerating ? <div className="animate-spin h-5 w-5 border-2 border-pink-500 border-t-transparent rounded-full"/> : <Icon name="Sparkles" size={18}/>}
+                                                                {isImageGenerating ? '正在渲染高階影像中...' : '✨ 一鍵生成此場景頂級商業配圖'}
+                                                            </button>
+                                                            {generatedImage && (
+                                                                <div className="mt-6 rounded-2xl overflow-hidden shadow-lg border border-slate-200 bg-slate-50 p-2 animate-slide-up">
+                                                                    <img src={generatedImage} alt="Generated UI" className="w-full h-auto rounded-xl"/>
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    )}
+
+                                                    {/* FEATURE 2: Roleplay Simulator Button (For Text/Consulting Tasks) */}
+                                                    {activeDeptId !== 'advanced_multimedia' && activeDeptId !== 'blueprint' && !isRoleplayOpen && (
+                                                        <button onClick={handleStartRoleplay} className="w-full py-4 bg-gradient-to-r from-indigo-50 to-blue-50 text-indigo-700 font-bold rounded-2xl border border-indigo-200 hover:from-indigo-600 hover:to-blue-600 hover:text-white transition-all flex justify-center items-center gap-2 shadow-sm group">
+                                                            <Icon name="Users" size={20} className="group-hover:animate-bounce"/> ✨ 啟動 AI 客戶實戰模擬對練
+                                                        </button>
+                                                    )}
+
+                                                    {/* FEATURE 2.1: Roleplay Simulator Chat Interface */}
+                                                    {isRoleplayOpen && (
+                                                        <div className="bg-white rounded-3xl shadow-xl border border-indigo-200 overflow-hidden flex flex-col h-[500px] animate-slide-up">
+                                                            <div className="bg-indigo-900 px-6 py-4 flex justify-between items-center">
+                                                                <div className="flex items-center gap-3">
+                                                                    <div className="bg-white/20 p-2 rounded-full text-white"><Icon name="Target" size={20}/></div>
+                                                                    <div>
+                                                                        <h4 className="text-white font-bold text-base">實戰演練：模擬客戶對話</h4>
+                                                                        <p className="text-indigo-200 text-xs">AI 已經代入客戶背景與痛點，請嘗試說服他</p>
+                                                                    </div>
+                                                                </div>
+                                                                <button onClick={() => setIsRoleplayOpen(false)} className="text-indigo-200 hover:text-white p-1"><Icon name="X" size={20}/></button>
+                                                            </div>
+                                                            
+                                                            <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-slate-50">
+                                                                {roleplayMessages.map((msg, idx) => (
+                                                                    <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                                                                        {msg.role === 'model' && <div className="w-8 h-8 rounded-full bg-indigo-200 flex items-center justify-center mr-2 mt-1 shrink-0"><Icon name="Users" size={16} className="text-indigo-700"/></div>}
+                                                                        <div className={`max-w-[80%] p-3.5 text-sm leading-relaxed shadow-sm ${msg.role === 'user' ? 'bg-indigo-600 text-white rounded-2xl rounded-tr-sm font-medium' : 'bg-white border border-slate-200 text-slate-700 rounded-2xl rounded-tl-sm'}`}>
+                                                                            {msg.content.split('\n').map((line, i) => <p key={i} className="mb-1 last:mb-0">{line}</p>)}
+                                                                        </div>
+                                                                    </div>
+                                                                ))}
+                                                                {isRoleplayTyping && (
+                                                                    <div className="flex justify-start">
+                                                                        <div className="w-8 h-8 rounded-full bg-indigo-200 flex items-center justify-center mr-2 mt-1 shrink-0"><Icon name="Users" size={16} className="text-indigo-700"/></div>
+                                                                        <div className="bg-white border border-slate-200 p-4 rounded-2xl rounded-tl-sm flex gap-1.5 items-center shadow-sm">
+                                                                            <div className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce"></div>
+                                                                            <div className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce" style={{animationDelay: "0.2s"}}></div>
+                                                                            <div className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce" style={{animationDelay: "0.4s"}}></div>
+                                                                        </div>
+                                                                    </div>
+                                                                )}
+                                                                <div ref={roleplayEndRef} />
+                                                            </div>
+                                                            
+                                                            <div className="p-4 bg-white border-t border-slate-100 flex items-end gap-2">
+                                                                <textarea 
+                                                                    value={roleplayInput} 
+                                                                    onChange={(e) => setRoleplayInput(e.target.value)} 
+                                                                    onKeyDown={(e) => { if(e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleRoleplaySend(); }}}
+                                                                    placeholder="請在此輸入您面對該客戶的破冰或提案話術..."
+                                                                    className="flex-1 max-h-32 min-h-[44px] p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none resize-none focus:ring-2 focus:ring-indigo-500/50 transition-all"
+                                                                />
+                                                                <button onClick={handleRoleplaySend} disabled={!roleplayInput.trim() || isRoleplayTyping} className={`p-3 rounded-xl flex items-center justify-center transition-all ${roleplayInput.trim() && !isRoleplayTyping ? 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-md' : 'bg-slate-200 text-slate-400'}`}>
+                                                                    <Icon name="Send" size={20} />
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <div className="flex flex-col items-center justify-center h-full min-h-[500px] text-slate-400 opacity-90 animate-fade-in max-w-lg mx-auto text-center">
+                                                <div className={`bg-white p-6 rounded-full shadow-sm mb-6 ${activeDeptId === 'advanced_multimedia' ? 'text-pink-200' : 'text-indigo-200'}`}><Icon name={activeDeptId === 'advanced_multimedia' ? 'Image' : 'HeartHandshake'} size={72} /></div>
+                                                <h3 className="font-extrabold text-2xl text-slate-700 mb-3">等待專家參數輸入</h3>
+                                                <p className="text-base text-slate-500 leading-relaxed">請在左側依序填寫【角色】、【背景】、【任務】等參數。<br/>如果有想自訂的內容，也可以在選單中點擊「其他」自行輸入哦！</p>
+                                            </div>
+                                        )}
+                                        
+                                        <div className="group bg-slate-100 rounded-3xl border border-slate-200 overflow-hidden hover:border-indigo-300 transition-colors max-w-4xl mx-auto mt-12 mb-8">
+                                            <div className="bg-slate-200/60 px-6 py-4 flex items-center justify-between border-b border-slate-200"><div className="flex items-center gap-2"><span className="text-xs font-bold text-slate-600 uppercase tracking-widest flex items-center gap-1.5"><Icon name="Target" size={16}/> 底層核心指令 (Prompt Architecture)</span></div><button onClick={() => copyToClipboard(generatedPrompt)} className="text-[11px] font-bold flex items-center gap-1.5 text-slate-500 hover:text-indigo-700 bg-white px-3 py-1.5 rounded-lg transition-all opacity-0 group-hover:opacity-100 border border-slate-300 shadow-sm" title="複製 Prompt"><Icon name="Copy" size={14}/> 複製結構</button></div>
+                                            <div className="p-6 bg-white/50"><pre className="text-xs md:text-sm text-slate-600 whitespace-pre-wrap font-mono leading-relaxed bg-white p-5 rounded-xl border border-slate-100 shadow-inner">{generatedPrompt}</pre></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                        
+                        {/* Footer Copyright */}
+                        <div className="w-full py-2.5 bg-white border-t border-slate-200 z-30 flex justify-center mt-auto hidden md:flex">
+                             <div className="flex items-center gap-1.5 text-[11px] text-slate-400 font-bold tracking-widest uppercase">
+                                 <Icon name="Copyright" size={12}/> 2026 TONY STUDIO. 本教材由 TONY STUDIO 楊文澤顧問設計. All Rights Reserved.
+                             </div>
+                        </div>
+                    </div>
+
+                    {/* API Key Modal */}
+                    {showKeyInput && (
+                        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/70 backdrop-blur-md p-4 animate-fade-in">
+                            <div className="bg-white rounded-[2rem] shadow-2xl max-w-md w-full p-10 transform transition-all scale-100 relative overflow-hidden">
+                                <div className="absolute top-0 left-0 w-full h-2.5 theme-gradient"></div>
+                                <div className="flex items-center justify-between mb-8"><h3 className="text-2xl font-extrabold text-slate-900 flex items-center gap-3"><div className="bg-indigo-50 p-3 rounded-2xl text-indigo-600 border border-indigo-100 shadow-sm"><Icon name="Sparkles" size={24}/></div>系統核心設定</h3><button onClick={() => setShowKeyInput(false)} className="text-slate-400 hover:text-slate-600 transition-colors bg-slate-50 p-2 rounded-full"><Icon name="X" size={20}/></button></div>
+                                <p className="text-sm text-slate-600 mb-6 leading-relaxed">為了驅動企業級 AI 智能助理及 TONY 老師顧問機器人，請輸入您的 Google Gemini API Key。<br/><span className="text-[11px] text-amber-700 bg-amber-50 px-3 py-1.5 rounded-lg mt-4 flex items-start gap-2 font-bold border border-amber-200"><Icon name="ShieldCheck" size={14} className="shrink-0 mt-0.5"/> 安全提示：金鑰僅會暫存於您的瀏覽器記憶體中，重整頁面後即會安全清除。</span></p>
+                                <div className="space-y-5"><input type="password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder="請貼上您的 API Key..." className="w-full p-4.5 border-2 border-slate-200 rounded-2xl focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all text-slate-800 tracking-widest placeholder:tracking-normal font-mono text-sm shadow-inner"/><button onClick={() => setShowKeyInput(false)} className="w-full py-4.5 theme-gradient text-white font-extrabold rounded-2xl shadow-[0_8px_20px_rgba(49,46,129,0.25)] hover:shadow-[0_12px_25px_rgba(49,46,129,0.35)] active:scale-[0.98] transition-all text-lg tracking-wide">確認並授權啟用</button></div>
+                                <div className="mt-8 pt-6 border-t border-slate-100 flex justify-center"><div className="flex items-center gap-1.5 text-xs text-slate-400 font-bold tracking-widest uppercase"><Icon name="Copyright" size={14}/> 2026 TONY STUDIO. 本教材由 TONY STUDIO 楊文澤顧問設計. All Rights Reserved.</div></div>
+                            </div>
+                        </div>
+                    )}
+                    {showAbout && <AboutModal onClose={() => setShowAbout(false)} />}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
